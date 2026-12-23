@@ -1,195 +1,46 @@
 'use client';
-import React, { useState } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
-import { useAuth } from '@/app/context/AuthContext';
+import { useEffect, useRef, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import Image from 'next/image';
-import styles from "../styles/Navbar.module.css";
-
-const Navbar = () => {
-  const router = useRouter();
+import { useAuth } from '@/app/context/AuthContext';
+import Brand from './Brand';
+import Icon from './Icon';
+import styles from '@/app/styles/Navbar.module.css';
+const links = [
+  ['/home', 'Home', 'home'], ['/features/workout', 'Workouts', 'dumbbell'],
+  ['/features/calories', 'Calories', 'leaf'], ['/notes', 'Notes', 'note'], ['/workout-history', 'History', 'chart'],
+];
+const destinations = { '/features/workout': '/features/workout/list_of_muscle', '/features/calories': '/features/calories/personal_information_box' };
+export default function Navbar({ publicNavigation = false }) {
   const pathname = usePathname();
-  const { user, logout, loading } = useAuth();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-
-  // Check if user is logged in
-  const isLoggedIn = !!user;
-
-  // Debug logging
-  if (typeof window !== 'undefined') {
-    console.log('Navbar - Auth State:', {
-      user,
-      isLoggedIn,
-      loading,
-      hasProfilePic: user?.profilePicture ? 'Yes' : 'No',
-      profilePicLength: user?.profilePicture?.length
-    });
-  }
-
-  // Toggle user menu
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  // Handle logout
-  const handleLogout = async () => {
-    console.log('Navbar - Logout button clicked');
-    setIsMenuOpen(false); // Close any open menus
-    await logout();
-    console.log('Navbar - Logout completed');
-  };
-
-  return (
-    <div className={styles.navbar} suppressHydrationWarning>
-      {/* Left section: Logo and Back Button */}
-      <div className={styles.leftSection}>
-        <div className={styles.logoContainer} onClick={() => router.push('/')}>
-          <Image
-            src="/assets/Black and Beige Fitness Sports Club Logo.png"
-            alt="HiwotFit Logo"
-            width={120}
-            height={120}
-            className={styles.logo}
-            priority
-          />
+  const router = useRouter();
+  const { user, logout } = useAuth();
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef(null);
+  const authPage = pathname.startsWith('/auth');
+  const isPublic = publicNavigation || (!user && ['/about', '/contact', '/privacy'].includes(pathname));
+  useEffect(() => {
+    if (!isOpen) return;
+    const close = event => { if (!menuRef.current?.contains(event.target)) setIsOpen(false); };
+    const escape = event => { if (event.key === 'Escape') setIsOpen(false); };
+    document.addEventListener('pointerdown', close);
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', escape); };
+  }, [isOpen]);
+  return <header className={styles.header}><div className={styles.inner}>
+    <Brand href={user ? '/home' : '/'} />
+    {!authPage && <nav className={styles.nav + (isPublic ? ' ' + styles.publicNav : '')} aria-label="Main navigation">
+      {isPublic ? <><Link href="/#features" className={styles.link}>What you can do</Link><Link href="/#how-it-works" className={styles.link}>How it works</Link><Link href="/features/workout/list_of_muscle" className={styles.link}>Explore workouts</Link></> : links.map(([href, label, icon]) => <Link key={href} href={destinations[href] || (href === '/home' && !user ? '/' : href)} className={styles.link + (pathname.startsWith(href) ? ' ' + styles.active : '')} aria-current={pathname.startsWith(href) ? 'page' : undefined}><Icon name={icon} size={17} />{label}</Link>)}
+    </nav>}
+    <div className={styles.controls}>
+      {authPage ? <Link href="/" className={styles.homeLink}>Back to home <Icon name="arrowRight" size={16} /></Link> : user ? <>
+        {pathname !== '/home' && <button type="button" className={styles.backButton} onClick={() => router.back()} aria-label="Go back"><Icon name="arrowLeft" size={19} /></button>}
+        <div className={styles.userMenu} ref={menuRef}>
+          <button type="button" className={styles.profileButton} onClick={() => setIsOpen(value => !value)} aria-label="Account menu" aria-expanded={isOpen} aria-controls="account-menu"><span className={styles.avatar}>{user.profilePicture ? <Image src={user.profilePicture} alt="" fill unoptimized sizes="36px" className={styles.photo} /> : (user.name || user.email || 'U').charAt(0).toUpperCase()}</span><Icon name="chevronDown" size={15} /></button>
+          {isOpen && <div className={styles.dropdown} id="account-menu"><div className={styles.menuHeading}><strong>{user.name || 'Your account'}</strong><span>{user.email}</span></div>{[['/profile', 'Your profile', 'user'], ['/favorites', 'Saved exercises', 'heart'], ['/workout-history', 'Workout history', 'clock'], ['/dashboard', 'Saved calorie plans', 'leaf']].map(([href,label,icon]) => <Link key={href} href={href} onClick={() => setIsOpen(false)}><Icon name={icon} size={17} />{label}</Link>)}<button type="button" onClick={async () => { setIsOpen(false); await logout(); }}><Icon name="logout" size={17} />Sign out</button></div>}
         </div>
-
-        {pathname !== '/' && pathname !== '/home' && (
-          <button onClick={() => router.back()} className={styles.backButton}>
-            ← Back
-          </button>
-        )}
-      </div>
-
-
-
-      {/* Navigation Links - Hide on landing page and all auth-related pages */}
-      {(!pathname.startsWith('/auth') && pathname !== '/') && (
-        <div className={styles.navLinks}>
-          {/* Home navigates to the landing page or home page based on auth status */}
-          <a className={styles.link} onClick={() => router.push(isLoggedIn ? '/home' : '/')}>
-            Home
-          </a>
-
-          {/* Workout navigates to list of muscles */}
-          <a className={styles.link} onClick={() => router.push('/features/workout/list_of_muscle')}>
-            Workout
-          </a>
-
-          {/* Track Calories link */}
-          <a className={styles.link} onClick={() => router.push('/features/calories/personal_information_box')}>
-            Track Calories
-          </a>
-        </div>
-      )}
-
-      {/* Conditional rendering based on authentication state */}
-      {isLoggedIn ? (
-        <div className={styles.userControls}>
-          {/* Logout button on the left */}
-          <button
-            onClick={handleLogout}
-            className={styles.logoutButton}
-          >
-            Logout
-          </button>
-
-          {/* User profile picture/icon with dropdown */}
-          <div className={styles.userMenu}>
-            <button
-              className={styles.profileButton}
-              onClick={toggleMenu}
-            >
-              <div className={styles.profilePicture}>
-                {/* If we have a profile picture, show it, otherwise show initials */}
-                {user.profilePicture ? (
-                  <img
-                    key={user.profilePicture.substring(0, 50)} // Force re-render when image changes
-                    src={user.profilePicture}
-                    alt="Profile"
-                    className={styles.profileImage}
-                    onLoad={() => console.log('Navbar - Profile image loaded successfully')}
-                    onError={(e) => {
-                      console.error('Navbar - Profile image failed to load:', e);
-                      console.log('Navbar - Image src length:', user.profilePicture?.length);
-                    }}
-                  />
-                ) : (
-                  <div className={styles.profileInitials}>
-                    {user.name ? user.name.charAt(0).toUpperCase() : user.email.charAt(0).toUpperCase()}
-                  </div>
-                )}
-              </div>
-            </button>
-
-            {isMenuOpen && (
-              <div className={styles.dropdown}>
-                <a
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    router.push('/dashboard');
-                  }}
-                >
-                  Dashboard
-                </a>
-                <a
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    router.push('/profile');
-                  }}
-                >
-                  Profile
-                </a>
-                <a
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    router.push('/workout-history');
-                  }}
-                >
-                  Workout History
-                </a>
-                <a
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    router.push('/favorites');
-                  }}
-                >
-                  My Favorites
-                </a>
-                <a
-                  className={styles.dropdownItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    router.push('/notes');
-                  }}
-                >
-                  Notes
-                </a>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        // Only show "Sign In" if NOT on login or related pages
-        ![
-          '/auth/login',
-          '/auth/reset_password/email_input',
-          '/auth/reset_password/vefication_input',
-          '/auth/reset_password/passwrod_change_confirmation'
-        ].includes(pathname) && (
-          <button
-            className={styles.signinButton}
-            onClick={() => router.push('/auth/login')}
-          >
-            Sign In
-          </button>
-        )
-      )}
+      </> : <><Link href="/auth/login" className={styles.signIn}>Sign in</Link>{isPublic && <Link href="/auth/signup" className={styles.getStarted}>Get started <Icon name="arrowRight" size={16} /></Link>}</>}
     </div>
-  );
-};
-
-export default Navbar;
+  </div></header>;
+}

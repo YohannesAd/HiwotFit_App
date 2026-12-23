@@ -67,7 +67,7 @@ const CalculationDetailPage = ({ params }) => {
         calculation.results.carbs,
         calculation.results.fat
       ],
-      backgroundColor: ['#D43BF6', '#47CF73', '#FFD93D'],
+      backgroundColor: ['#528569', '#e7b36b', '#7d9dac'],
       borderWidth: 0,
     }],
   } : null;

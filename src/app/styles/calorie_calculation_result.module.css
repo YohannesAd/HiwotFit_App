@@ -1,154 +1,24 @@
-.pageWrapper {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background: url('../../../public/assets/pagewormu.jpg') no-repeat center center/cover;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    overflow-x: hidden;
-  }
-
-  .pageContent {
-    flex: 1;
-    padding: 4rem 1rem;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-  }
-
-  .resultBox {
-    background: rgba(0, 0, 0, 0.85);
-    color: white;
-    padding: 2rem;
-    border-radius: 12px;
-    max-width: 900px;
-    width: 100%;
-    position: relative;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
-  }
-
-  .headerRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 1.5rem;
-  }
-
-  .headerRow h2 {
-    flex: 1;
-  }
-
-  .headerRow div {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .newButton {
-    background-color: #FFD93D;
-    color: black;
-    border: none;
-    padding: 0.5rem 1.2rem;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-    margin-left: 0.5rem;
-  }
-
-  .newButton:hover {
-    background-color: #ffc300;
-  }
-
-  .calorieInfo {
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 8px;
-    padding: 1.5rem;
-    margin: 1.5rem 0;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .calorieInfo p {
-    margin: 0.8rem 0;
-    font-size: 1.1rem;
-  }
-
-  .goalInfo {
-    color: #FFD93D !important;
-    font-weight: 600;
-  }
-
-  .macroBreakdown {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-    margin-top: 1.5rem;
-    flex-wrap: wrap;
-  }
-
-  .macroBreakdown h3 {
-    color: #FFD93D;
-    margin-bottom: 1rem;
-    font-family: Quicksand, sans-serif;
-  }
-
-  .pieChart {
-    width: 250px;
-    height: 250px;
-  }
-
-  .protein {
-    color: #D43BF6;
-  }
-
-  .carbs {
-    color: #47CF73;
-  }
-
-  .fat {
-    color: #FFD93D;
-  }
-
-  .description {
-    margin-top: 1.5rem;
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .saveButton {
-    margin-top: 2rem;
-    float: right;
-    background-color: #FFD93D;
-    color: black;
-    border: none;
-    padding: 0.7rem 1.4rem;
-    font-weight: bold;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-  }
-
-  .saveButton:hover {
-    background-color: #ffc300;
-  }
-
-  .saveButton:disabled {
-    background-color: #ccc;
-    cursor: not-allowed;
-  }
-
-  .saveMessage {
-    clear: both;
-    margin-top: 1rem;
-    padding: 0.5rem;
-    border-radius: 4px;
-    text-align: center;
-    font-weight: 500;
-    animation: fadeIn 0.3s ease;
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+.pageWrapper { composes: shell from './App.module.css'; }
+.pageContent { composes: page from './App.module.css'; max-width: 1000px; }
+.resultBox { composes: panel from './App.module.css'; padding: 34px; }
+.headerRow { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 28px; }
+.headerRow h1, .headerRow h2 { font-size: 29px; max-width: 500px; }
+.headerRow > div { display: flex; gap: 8px; }
+.newButton { composes: secondaryButton from './App.module.css'; min-height: 36px; padding: 7px 12px; font-size: 11px; }
+.calorieInfo { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+.calorieInfo > p { margin: 0; padding: 20px; border-radius: 12px; background: #f1f5ed; font-size: 24px; font-family: var(--font-display); font-weight: 650; }
+.calorieInfo > p > strong { display: block; color: var(--muted); font-family: var(--font-body); font-size: 11px; font-weight: 550; letter-spacing: 0; margin-bottom: 7px; }
+.calorieInfo > p:first-child { background: var(--brand); color: white; font-size: 34px; grid-column: span 2; }
+.calorieInfo > p:first-child > strong { color: #d4e4d1; }
+.calorieInfo .goalInfo { background: var(--accent-soft); grid-column: span 2; color: #88622b; font-family: var(--font-body); font-size: 13px; font-weight: 500; }
+.calorieInfo .goalInfo > strong { display: inline; color: #88622b; margin-right: 8px; }
+.macroBreakdown { display: grid; grid-template-columns: 1fr .7fr; align-items: center; gap: 35px; padding-top: 28px; border-top: 1px solid var(--border); margin-bottom: 28px; }
+.macroBreakdown h3 { font-size: 21px; margin-bottom: 22px; }
+.macroBreakdown p { font-size: 14px; margin-bottom: 13px; }
+.macroBreakdown p > span { font-weight: 650; display: inline-block; min-width: 80px; }
+.protein { color: #32694f; } .carbs { color: #a27532; } .fat { color: #57788e; }
+.description { font-size: 12px !important; line-height: 1.8; color: var(--muted); padding-top: 10px; }
+.pieChart { width: 100%; max-width: 240px; margin: auto; }
+.saveMessage { padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 13px; background: var(--brand-soft); color: var(--brand); margin-bottom: 20px; }
+.saveButton { composes: primaryButton from './App.module.css'; }
+@media (max-width: 650px) { .resultBox { padding: 24px 19px; } .headerRow { flex-direction: column; } .macroBreakdown { grid-template-columns: minmax(0,1fr); } .calorieInfo > p { padding: 16px; font-size: 19px; } .calorieInfo > p:first-child { font-size: 28px; } .saveButton { width: 100%; } }

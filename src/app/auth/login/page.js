@@ -3,6 +3,9 @@ import React, { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
 import Navbar from '@/app/components/Navbar';
+import AuthIntro from '@/app/components/AuthIntro';
+import Icon from '@/app/components/Icon';
+import Link from 'next/link';
 import Footer from '@/app/components/Footer';
 import styles from '../../styles/login.module.css';
 
@@ -51,75 +54,14 @@ const LoginContent = () => {
     }
   };
 
-  return (
-    <div className={styles.pageWrapper}>
-      {/* Background image includes navbar */}
-      <Navbar />
-
-      <main className={styles.page}>
-        <form className={styles.loginForm} onSubmit={handleSubmit}>
-          <h2 className={styles.formTitle}>Get Started Now!</h2>
-
-          {error && (
-            <div className={styles.errorMessage}>
-              {error}
-            </div>
-          )}
-
-          <label>Email address</label>
-          <input
-            type="email"
-            placeholder="Your email"
-            className={styles.inputField}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-
-          <label>Password</label>
-          <div className={styles.passwordInput}>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Password"
-              className={styles.inputField}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-            <span
-              onClick={() => setShowPassword((prev) => !prev)}
-              className={styles.togglePassword}
-            >
-              {showPassword ? '🙈' : '👁️'}
-            </span>
-          </div>
-
-          <div className={styles.formOptions}>
-            <label>
-              <input type="checkbox" /> Remember me
-            </label>
-            <a href="/auth/reset_password/email_input" className={styles.forgotLink}>
-              Forgot password?
-            </a>
-          </div>
-
-          <button
-            type="submit"
-            className={styles.loginBtn}
-            disabled={isLoading}
-          >
-            {isLoading ? 'Logging in...' : 'Log in'}
-          </button>
-
-          <p className={styles.signupText}>
-            Don’t have an account? <a href="/auth/signup">Sign up</a>
-          </p>
-        </form>
-      </main>
-
-      <Footer />
-    </div>
-  );
+  return <div className={styles.pageWrapper}><Navbar /><main className={styles.page}><AuthIntro /><form className={styles.loginForm} onSubmit={handleSubmit}>
+    <div><span className="eyebrow">Your routine, continued</span><h1 className={styles.formTitle}>Welcome back.</h1><p className={styles.subtitle}>Sign in to pick up where you left off.</p></div>
+    {error && <div className={styles.errorMessage} role="alert">{error}</div>}
+    <div className={styles.field}><label htmlFor="login-email">Email address</label><input id="login-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" className={styles.inputField} value={email} onChange={e => setEmail(e.target.value)} required /></div>
+    <div className={styles.field}><div className={styles.passwordLabel}><label htmlFor="login-password">Password</label><Link href="/auth/reset_password/email_input" className={styles.forgotLink}>Forgot password?</Link></div><div className={styles.passwordInput}><input id="login-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" className={styles.inputField} value={password} onChange={e => setPassword(e.target.value)} required /><button type="button" onClick={() => setShowPassword(value => !value)} className={styles.togglePassword} aria-label={showPassword ? 'Hide password' : 'Show password'}><Icon name={showPassword ? 'eyeOff' : 'eye'} size={19} /></button></div></div>
+    <button type="submit" className={styles.loginBtn} disabled={isLoading}>{isLoading ? 'Signing in...' : 'Sign in'}{!isLoading && <Icon name="arrowRight" size={17} />}</button>
+    <p className={styles.signupText}>New to HiwotFit? <Link href="/auth/signup">Create an account</Link></p>
+  </form></main><Footer /></div>;
 };
 
 const Login = () => {

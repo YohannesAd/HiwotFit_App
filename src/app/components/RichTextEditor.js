@@ -73,9 +73,9 @@ export default function RichTextEditor({ content = '', onChange, onBusyChange, p
       <input ref={fileInputRef} type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp,image/avif" onChange={handleFileUpload} hidden disabled={locked} aria-label="Choose pictures" />
       <div className={styles.toolbar}>
         <button type="button" className={styles.toolbarButton} onClick={() => fileInputRef.current.click()} disabled={locked} title="Insert Image">
-          {isReading ? 'Adding pictures...' : '??? Image'}
+          {isReading ? 'Adding pictures...' : 'Add photos'}
         </button>
-        <span className={styles.toolbarHint}>Add pictures to your note ? Up to 2 MB each</span>
+        <span className={styles.toolbarHint}>JPG, PNG and more. Up to 2 MB per picture.</span>
       </div>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.editorContainer}>
@@ -87,7 +87,7 @@ export default function RichTextEditor({ content = '', onChange, onBusyChange, p
               {part.type === 'image' ? <img src={part.dataUrl} alt={part.fileName} className={styles.embeddedImage} /> : <video src={part.dataUrl} controls className={styles.embeddedVideo} />}
               <div className={styles.mediaCaption}>
                 <span className={styles.fileName}>{part.fileName}</span>
-                <button type="button" aria-label={'Remove ' + part.fileName} className={styles.removeMediaButton} onClick={() => removeImage(index)} disabled={locked}>?</button>
+                <button type="button" aria-label={'Remove ' + part.fileName} className={styles.removeMediaButton} onClick={() => removeImage(index)} disabled={locked}>Remove</button>
               </div>
             </div>
           </div>

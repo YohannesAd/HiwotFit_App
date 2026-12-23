@@ -160,7 +160,8 @@ const WorkoutHistoryPage = () => {
                   <div key={date} className={styles.dateGroup}>
                     <div
                       className={styles.dateHeader}
-                      onClick={() => toggleDateExpansion(date)}
+                      role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }}
+                              onClick={() => toggleDateExpansion(date)}
                     >
                       <div className={styles.dateHeaderContent}>
                         <h2 className={styles.dateTitle}>{formatDateHeader(date)}</h2>

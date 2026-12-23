@@ -2,6 +2,9 @@
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/Navbar';
+import AuthIntro from '@/app/components/AuthIntro';
+import Icon from '@/app/components/Icon';
+import Link from 'next/link';
 import Footer from '@/app/components/Footer';
 import styles from '../../styles/signup.module.css';
 
@@ -91,102 +94,17 @@ const Signup = () => {
     }
   };
 
-  return (
-    <div className={styles.pageWrapper} suppressHydrationWarning>
-      <Navbar />
-
-      <main className={styles.page}>
-        <form className={styles.signupForm} onSubmit={handleSubmit}>
-          <h2 className={styles.title}>Create Account</h2>
-
-          {error && (
-            <div className={styles.errorMessage} role="alert">
-              {error}
-            </div>
-          )}
-
-          {success && (
-            <div className={styles.successMessage}>
-              {success}
-            </div>
-          )}
-
-          <label className={styles.formLabel}>First name</label>
-          <input
-            type="text"
-            placeholder="Your first name"
-            className={styles.inputField}
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            required
-          />
-
-          <label className={styles.formLabel}>Last name</label>
-          <input
-            type="text"
-            placeholder="Your last name"
-            className={styles.inputField}
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            required
-          />
-
-          <label className={styles.formLabel}>Email address</label>
-          <input
-            type="email"
-            placeholder="Your email"
-            className={styles.inputField}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-
-          <label className={styles.formLabel}>New password</label>
-          <div className={styles.passwordInput}>
-            <input
-              type={showPassword ? 'text' : 'password'}
-              placeholder="Must be 6+ characters"
-              className={styles.inputField}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              minLength={6}
-            />
-            <span
-              onClick={() => setShowPassword((prev) => !prev)}
-              className={styles.togglePassword}
-            >
-              {showPassword ? '🙈' : '👁️'}
-            </span>
-          </div>
-
-          <label className={styles.formLabel}>Confirm password</label>
-          <input
-            type="password"
-            placeholder="Repeat password"
-            className={styles.inputField}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            required
-          />
-
-          <button
-            type="submit"
-            className={styles.submitButton}
-            disabled={isLoading}
-          >
-            {isLoading ? 'Registering...' : 'Submit'}
-          </button>
-
-          <p className={styles.loginRedirect}>
-            Already have an account? <a href="/auth/login">Log in</a>
-          </p>
-        </form>
-      </main>
-
-      <Footer />
-    </div>
-  );
+  return <div className={styles.pageWrapper}><Navbar /><main className={styles.page}><AuthIntro /><form className={styles.signupForm} onSubmit={handleSubmit}>
+    <div><span className="eyebrow">A fresh start</span><h1 className={styles.title}>Make yourself at home.</h1><p className={styles.subtitle}>Create an account for your workouts, notes and progress.</p></div>
+    {error && <div className={styles.errorMessage} role="alert">{error}</div>}
+    {success && <div className={styles.successMessage} role="status">{success}</div>}
+    <div className={styles.nameFields}><div className={styles.field}><label htmlFor="first-name">First name</label><input id="first-name" autoComplete="given-name" placeholder="First name" className={styles.inputField} value={firstName} onChange={e => setFirstName(e.target.value)} required /></div><div className={styles.field}><label htmlFor="last-name">Last name</label><input id="last-name" autoComplete="family-name" placeholder="Last name" className={styles.inputField} value={lastName} onChange={e => setLastName(e.target.value)} required /></div></div>
+    <div className={styles.field}><label htmlFor="signup-email">Email address</label><input id="signup-email" name="email" type="email" autoComplete="email" placeholder="you@example.com" className={styles.inputField} value={email} onChange={e => setEmail(e.target.value)} required /></div>
+    <div className={styles.field}><label htmlFor="signup-password">Password</label><div className={styles.passwordInput}><input id="signup-password" name="password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" placeholder="At least 6 characters" className={styles.inputField} value={password} onChange={e => setPassword(e.target.value)} minLength={6} required /><button type="button" onClick={() => setShowPassword(value => !value)} className={styles.togglePassword} aria-label={showPassword ? 'Hide password' : 'Show password'}><Icon name={showPassword ? 'eyeOff' : 'eye'} size={19} /></button></div></div>
+    <div className={styles.field}><label htmlFor="confirm-password">Confirm password</label><input id="confirm-password" type="password" autoComplete="new-password" placeholder="Re-enter your password" className={styles.inputField} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required /></div>
+    <button type="submit" className={styles.submitButton} disabled={isLoading}>{isLoading ? 'Creating your account...' : 'Create account'}{!isLoading && <Icon name="arrowRight" size={17} />}</button>
+    <p className={styles.loginRedirect}>Already have an account? <Link href="/auth/login">Sign in</Link></p>
+  </form></main><Footer /></div>;
 };
 
 export default Signup;

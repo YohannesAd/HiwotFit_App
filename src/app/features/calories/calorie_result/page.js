@@ -137,7 +137,7 @@ const CalorieResultContent = () => {
     labels: ['Protein', 'Carbs', 'Fat'],
     datasets: [{
       data: [protein, carbs, fat],
-      backgroundColor: ['#D43BF6', '#47CF73', '#FFD93D'],
+      backgroundColor: ['#528569', '#e7b36b', '#7d9dac'],
       borderWidth: 0,
     }],
   };
@@ -218,7 +218,7 @@ const CalorieResultContent = () => {
       <main className={styles.pageContent}>
         <div className={styles.resultBox}>
           <div className={styles.headerRow}>
-            <h2>Your Daily Calorie And Macro Nutrient Needs</h2>
+            <h2>Your daily calorie plan</h2>
             <div>
               <button className={styles.newButton} onClick={() => window.history.back()}>Back</button>
               <button className={styles.newButton} onClick={() => router.push('/')}>Home</button>
@@ -236,12 +236,12 @@ const CalorieResultContent = () => {
 
           <div className={styles.macroBreakdown}>
             <div>
-              <h3>Daily Macronutrient Targets</h3>
+              <h3>Your daily macros</h3>
               <p><span className={styles.protein}>Protein:</span> {protein}g ({Math.round((protein * 4 / calorieNeed) * 100)}%)</p>
               <p><span className={styles.carbs}>Carbs:</span> {carbs}g ({Math.round((carbs * 4 / calorieNeed) * 100)}%)</p>
               <p><span className={styles.fat}>Fat:</span> {fat}g ({Math.round((fat * 9 / calorieNeed) * 100)}%)</p>
               <p className={styles.description}>
-                These macronutrient targets are optimized for your <strong>{goal}</strong> goal and provide balanced nutrition.
+                These estimates provide a starting point for your <strong>{goal}</strong> goal. You can revisit your plan as your routine changes.
               </p>
             </div>
             <div className={styles.pieChart}>
@@ -258,7 +258,7 @@ const CalorieResultContent = () => {
             onClick={handleSave}
             disabled={isSaving}
           >
-            {isSaving ? 'Saving...' : 'Save'}
+            {isSaving ? 'Saving...' : 'Save this plan'}
           </button>
         </div>
       </main>

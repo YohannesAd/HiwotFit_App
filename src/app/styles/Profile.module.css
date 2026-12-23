@@ -1,226 +1,25 @@
-/* Profile Page Styles */
-
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-
-.pageContent {
-  flex: 1;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
-.title {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 2rem;
-  color: #ffffff;
-  text-align: center;
-}
-
-.profileContainer {
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-  padding: 2rem;
-}
-
-.profileHeader {
-  margin-bottom: 2rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #eee;
-}
-
-.profileHeader h2 {
-  font-size: 1.5rem;
-  margin-bottom: 0.5rem;
-  color: #333;
-}
-
-.email {
-  color: #666;
-  font-size: 1rem;
-}
-
-.profileForm {
-  margin-bottom: 2rem;
-}
-
-/* Profile Picture Section */
-.profilePictureSection {
-  display: flex;
-  align-items: center;
-  margin-bottom: 2rem;
-  gap: 2rem;
-  flex-wrap: wrap;
-}
-
-.picturePreview {
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  overflow: hidden;
-  background-color: #f5f5f5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid rgba(233, 142, 15, 0.8);
-}
-
-.previewImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.placeholderInitial {
-  font-size: 3rem;
-  font-weight: 700;
-  color: #e98e0f;
-}
-
-.pictureUpload {
-  flex: 1;
-  min-width: 200px;
-}
-
-.uploadButton {
-  display: inline-block;
-  background-color: rgba(233, 142, 15, 0.8);
-  color: white;
-  padding: 0.75rem 1.5rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: background-color 0.3s;
-  margin-bottom: 0.5rem;
-}
-
-.uploadButton:hover {
-  background-color: rgba(233, 142, 15, 1);
-}
-
-.fileInput {
-  display: none;
-}
-
-.uploadHint {
-  font-size: 0.875rem;
-  color: #666;
-  margin-top: 0.5rem;
-}
-
-.formGroup {
-  margin-bottom: 1.5rem;
-}
-
-.formGroup label {
-  display: block;
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-  color: #333;
-}
-
-.inputField {
-  width: 100%;
-  padding: 0.75rem;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-size: 1rem;
-}
-
-.inputField:focus {
-  outline: none;
-  border-color: #9c27b0;
-  box-shadow: 0 0 0 2px rgba(156, 39, 176, 0.2);
-}
-
-.formActions {
-  margin-top: 2rem;
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.updateButton {
-  background-color: #9c27b0;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  flex: 1;
-  min-width: 180px;
-}
-
-.updateButton:hover {
-  background-color: #7b1fa2;
-}
-
-.updateButton:disabled {
-  background-color: #d1c4e9;
-  cursor: not-allowed;
-}
-
-.saveReturnButton {
-  background-color: #4caf50;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  flex: 1;
-  min-width: 180px;
-}
-
-.saveReturnButton:hover {
-  background-color: #388e3c;
-}
-
-.saveReturnButton:disabled {
-  background-color: #c8e6c9;
-  cursor: not-allowed;
-}
-
-
-
-.successMessage {
-  background-color: #e8f5e9;
-  color: #2e7d32;
-  padding: 0.75rem;
-  border-radius: 4px;
-  margin-bottom: 1.5rem;
-}
-
-.errorMessage {
-  background-color: #ffebee;
-  color: #c62828;
-  padding: 0.75rem;
-  border-radius: 4px;
-  margin-bottom: 1.5rem;
-}
-
-/* Responsive styles */
-@media (max-width: 768px) {
-  .pageContent {
-    padding: 1.5rem 1rem;
-  }
-
-  .profileContainer {
-    padding: 1.5rem;
-  }
-
-  .title {
-    font-size: 1.75rem;
-  }
-}
+.pageWrapper { composes: shell from './App.module.css'; }
+.pageContent { composes: page from './App.module.css'; max-width: 900px; }
+.title { composes: pageTitle from './App.module.css'; margin-bottom: 28px; }
+.profileContainer { composes: panel from './App.module.css'; padding: 0; overflow: hidden; }
+.profileHeader { padding: 27px 32px; border-bottom: 1px solid var(--border); background: #edf2e7; }
+.profileHeader h2 { font-size: 20px; }
+.email { margin-top: 7px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.profileForm { display: grid; gap: 24px; padding: 32px; }
+.profilePictureSection { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border); }
+.picturePreview { display: grid; place-items: center; overflow: hidden; width: 88px; height: 88px; flex-shrink: 0; border-radius: 50%; background: var(--brand-soft); border: 4px solid var(--surface); outline: 1px solid var(--border); }
+.previewImage { width: 100%; height: 100%; object-fit: cover; }
+.placeholderInitial { color: var(--brand); font-family: var(--font-display); font-size: 34px; font-weight: 700; }
+.pictureUpload { display: grid; gap: 7px; }
+.uploadButton { composes: secondaryButton from './App.module.css'; cursor: pointer; }
+.fileInput { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.pictureUpload:focus-within .uploadButton { outline: 2px solid var(--brand); outline-offset: 3px; }
+.uploadHint { font-size: 11px; color: var(--muted); }
+.formGroup { display: grid; gap: 8px; }
+.inputField { max-width: 520px; }
+.formActions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 12px; }
+.updateButton { composes: primaryButton from './App.module.css'; }
+.saveReturnButton { composes: secondaryButton from './App.module.css'; }
+.successMessage { composes: success from './App.module.css'; }
+.errorMessage { composes: error from './App.module.css'; }
+@media (max-width: 600px) { .profileHeader { padding: 24px 20px; } .profileForm { padding: 24px 20px; } .formActions > button { flex: 1 1 100%; } }

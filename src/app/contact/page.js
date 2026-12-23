@@ -1,14 +1,10 @@
 'use client';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import styles from '../styles/Contact.module.css';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '../context/AuthContext';
-import navbarStyles from '../styles/Navbar.module.css';
+import Navbar from '@/app/components/Navbar';
+import Footer from '@/app/components/Footer';
 
 const Contact = () => {
-  const router = useRouter();
-  const { user } = useAuth();
-
   // Form state
   const [formData, setFormData] = useState({
     name: '',
@@ -18,13 +14,6 @@ const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState(''); // 'success' or 'error'
-
-  // Smart navigation function that goes to the appropriate home page
-  const handleBackNavigation = () => {
-    // If user is authenticated, go to /home, otherwise go to landing page
-    const targetPage = user ? '/home' : '/';
-    router.push(targetPage);
-  };
 
   // Handle form input changes
   const handleInputChange = (e) => {
@@ -38,8 +27,11 @@ const Contact = () => {
   // Handle form submission
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setIsSubmitting(true);
     setMessage('');
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
 
     try {
       const response = await fetch('/api/contact', {
@@ -48,12 +40,13 @@ const Contact = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(formData),
+        signal: controller.signal,
       });
 
       const data = await response.json();
 
       if (response.ok) {
-        setMessage(data.message);
+        setMessage(data.message || 'Thank you! Your message has been sent.');
         setMessageType('success');
         // Reset form
         setFormData({
@@ -62,77 +55,98 @@ const Contact = () => {
           feedback: ''
         });
       } else {
-        setMessage(data.error || 'Failed to send message');
+        setMessage(data.error || 'We could not send your message. Please try again or email hiowtfit@gmail.com.');
         setMessageType('error');
       }
     } catch (error) {
-      console.error('Error submitting contact form:', error);
-      setMessage('An error occurred. Please try again later.');
+      setMessage(error.name === 'AbortError'
+        ? 'Sending took too long, so we could not confirm delivery. Your text is still here. You can also email hiowtfit@gmail.com.'
+        : 'We could not send your message. Your text is still here. Please try again or email hiowtfit@gmail.com.');
       setMessageType('error');
     } finally {
+      clearTimeout(timeout);
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className={styles.contactContainer}>
-      <div style={{ width: '100%', textAlign: 'left' }}>
-        <button onClick={handleBackNavigation} className={navbarStyles.backButton} style={{ marginBottom: 16 }}>
-          ← Back
-        </button>
-      </div>
-      <h1 className={styles.contactTitle}>Contact Us</h1>
-      <p className={styles.contactText}>
-        Have questions or feedback? Fill out the form below or email us at
-        <a href="mailto:hiowtfit@gmail.com" style={{ color: '#e38e0f' }}>HiwotFit Support</a>
-      </p>
-      {/* Display success/error message */}
-      {message && (
-        <div className={`${styles.message} ${messageType === 'success' ? styles.successMessage : styles.errorMessage}`}>
-          {message}
+    <div className={styles.pageWrapper}>
+      <Navbar />
+      <main className={styles.contactContainer}>
+        <span className="eyebrow">We're listening</span>
+        <h1 className={styles.contactTitle}>Let's talk.</h1>
+        <p className={styles.contactText}>
+          A question, an idea or something we could do better? We'd like to hear it.
+          You can also reach us at <a href="mailto:hiowtfit@gmail.com">hiowtfit@gmail.com</a>.
+        </p>
+        <div className={styles.formCard}>
+          {message && (
+            <div
+              className={messageType === 'success' ? styles.successMessage : styles.errorMessage}
+              role={messageType === 'success' ? 'status' : 'alert'}
+            >
+              {message}
+            </div>
+          )}
+          {/* Autofill extensions may add fdprocessedid before hydration. Allow extra attributes only on these controls. */}
+          <form className={styles.contactForm} onSubmit={handleSubmit} aria-busy={isSubmitting}>
+            <div>
+              <label htmlFor="contact-name">Your name</label>
+              <input
+                id="contact-name"
+                type="text"
+                className={styles.inputField}
+                placeholder="Name"
+                name="name"
+                autoComplete="name"
+                value={formData.name}
+                onChange={handleInputChange}
+                maxLength={100}
+                required
+                disabled={isSubmitting}
+                suppressHydrationWarning
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-email">Email address</label>
+              <input
+                id="contact-email"
+                type="email"
+                className={styles.inputField}
+                placeholder="you@example.com"
+                name="email"
+                autoComplete="email"
+                value={formData.email}
+                onChange={handleInputChange}
+                required
+                disabled={isSubmitting}
+                suppressHydrationWarning
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-feedback">What's on your mind?</label>
+              <textarea
+                id="contact-feedback"
+                className={styles.textArea}
+                placeholder="Share your question or feedback..."
+                name="feedback"
+                value={formData.feedback}
+                onChange={handleInputChange}
+                maxLength={2000}
+                required
+                disabled={isSubmitting}
+                suppressHydrationWarning
+              />
+            </div>
+            <button type="submit" className={styles.submitButton} disabled={isSubmitting} suppressHydrationWarning>
+              {isSubmitting ? 'Sending...' : 'Send message'}
+            </button>
+          </form>
         </div>
-      )}
-
-      <form className={styles.contactForm} onSubmit={handleSubmit}>
-        <input
-          type="text"
-          className={styles.inputField}
-          placeholder="Your Name"
-          name="name"
-          value={formData.name}
-          onChange={handleInputChange}
-          required
-          disabled={isSubmitting}
-        />
-        <input
-          type="email"
-          className={styles.inputField}
-          placeholder="Your Email"
-          name="email"
-          value={formData.email}
-          onChange={handleInputChange}
-          required
-          disabled={isSubmitting}
-        />
-        <textarea
-          className={`${styles.inputField} ${styles.textArea}`}
-          placeholder="Your Feedback"
-          name="feedback"
-          value={formData.feedback}
-          onChange={handleInputChange}
-          required
-          disabled={isSubmitting}
-        />
-        <button
-          type="submit"
-          className={styles.submitButton}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? 'Sending...' : 'Send Feedback'}
-        </button>
-      </form>
+      </main>
+      <Footer />
     </div>
   );
 };
 
-export default Contact; 
+export default Contact;

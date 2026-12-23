@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
+import YouTubePlayer from '@/app/components/YouTubePlayer';
+import Icon from '@/app/components/Icon';
 import styles from '@/app/styles/Favorites.module.css';
 
 const FavoritesPage = () => {
@@ -86,7 +88,7 @@ const FavoritesPage = () => {
     <div className={styles.pageWrapper}>
       <Navbar />
       <main className={styles.pageContent}>
-        <h1 className={styles.title}>My Favorite Exercises</h1>
+        <h1 className={styles.title}>Saved exercises</h1>
 
         {isLoading ? (
           <div className={styles.loadingText}>Loading favorites...</div>
@@ -106,27 +108,13 @@ const FavoritesPage = () => {
               <div className={styles.grid}>
                 {categoryFavorites.map((favorite) => (
                   <div key={favorite.exerciseId} className={styles.card}>
-                    <Link href={favorite.path}>
-                      <div className={styles.videoWrapper}>
-                        <iframe
-                          src={favorite.embedUrl}
-                          title={favorite.title}
-                          width="100%"
-                          height="200"
-                          frameBorder="0"
-                          allowFullScreen
-                        ></iframe>
-                        <div className={styles.clickOverlay}></div>
-                      </div>
-                      <p className={styles.label}>{favorite.title}</p>
-                    </Link>
+                    <YouTubePlayer src={favorite.embedUrl} title={favorite.title} />
+                    <Link href={favorite.path} className={styles.label}>{favorite.title}<span>View instructions</span></Link>
                     <button
                       className={styles.removeButton}
                       onClick={() => removeFavorite(favorite.exerciseId)}
                       aria-label={`Remove ${favorite.title} from favorites`}
-                    >
-                      ✕
-                    </button>
+                    ><Icon name="close" size={16} /></button>
                   </div>
                 ))}
               </div>

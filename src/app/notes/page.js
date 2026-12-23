@@ -108,13 +108,11 @@ const NotesPage = () => {
         <Navbar />
         <main className={styles.pageContent}>
           <div className={styles.header}>
-            <h1 className={styles.title}>My Notes</h1>
+            <div><span className="eyebrow">A little space to reflect</span><h1 className={styles.title}>Your notebook</h1><p className={styles.subtitle}>Workout plans, small wins and things worth keeping.</p></div>
             <button
               onClick={() => router.push('/notes/create')}
               className={styles.createButton}
-            >
-              Create Note
-            </button>
+            >New note</button>
           </div>
 
           <div className={styles.notesContainer}>
@@ -148,14 +146,13 @@ const NotesPage = () => {
                               <h3 className={styles.noteTitle}>
                                 {note.title}
                                 {note.attachments && note.attachments.length > 0 && (
-                                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#667eea' }}>
+                                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--muted)' }}>
                                     📎 {note.attachments.length}
                                   </span>
                                 )}
                                 {hasEmbeddedMedia(note.content) && (
-                                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#10ac84' }}>
-                                    🖼️ Rich
-                                  </span>
+                                  <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--brand)' }}>
+                                    🖼️ Media</span>
                                 )}
                               </h3>
                               <span className={styles.noteTime}>
@@ -190,6 +187,7 @@ const NotesPage = () => {
                           <div key={date} className={styles.dateGroup}>
                             <div
                               className={styles.dateHeader}
+                              role="button" tabIndex={0} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.currentTarget.click(); } }}
                               onClick={() => toggleDateExpansion(`${groupName}-${date}`)}
                             >
                               <span className={`${styles.expandIcon} ${expandedDates.has(`${groupName}-${date}`) ? styles.expanded : ''}`}>
@@ -210,9 +208,8 @@ const NotesPage = () => {
                                           </span>
                                         )}
                                         {hasEmbeddedMedia(note.content) && (
-                                          <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: '#10ac84' }}>
-                                            🖼️ Rich
-                                          </span>
+                                          <span style={{ marginLeft: '0.5rem', fontSize: '0.8rem', color: 'var(--brand)' }}>
+                                            🖼️ Media</span>
                                         )}
                                       </h3>
                                       <span className={styles.noteTime}>{formatTime(note.createdAt)}</span>

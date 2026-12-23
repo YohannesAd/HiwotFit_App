@@ -6,7 +6,7 @@ import { useAuth } from '@/app/context/AuthContext';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import WorkoutLogger from '@/app/components/WorkoutLogger';
-import Image from 'next/image';
+import Icon from '@/app/components/Icon';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import styles from '@/app/styles/Home.module.css';
@@ -161,61 +161,17 @@ const HomePage = () => {
       <div className={styles.pageWrapper}>
         <Navbar />
         <main className={styles.pageContent}>
-          {/* Welcome Section */}
-          <div className={styles.welcomeSection}>
-            <h1 className={styles.welcomeTitle}>
-              Welcome back, {user?.name || 'Fitness Enthusiast'}!
-            </h1>
-            <p className={styles.welcomeQuote}>
-              "              The only bad workout is the one that didn&apos;t happen."
-            </p>
-          </div>
-
-          {/* Quick Actions */}
-          <div className={styles.quickActions}>
-            <div
-              className={styles.actionCard}
-              onClick={() => router.push('/features/workout/list_of_muscle')}
-            >
-              <div className={styles.actionIcon}>
-                <Image src="/assets/workout.png" alt="Start Workout" width={60} height={60} />
-              </div>
-              <h3 className={styles.actionTitle}>Start Workout</h3>
-              <p className={styles.actionDescription}>
-                Choose a muscle group and begin your training session
-              </p>
-            </div>
-
-            <div
-              className={styles.actionCard}
-              onClick={() => router.push('/features/calories/personal_information_box')}
-            >
-              <div className={styles.actionIcon}>
-                <Image src="/assets/calories.png" alt="Track Calories" width={60} height={60} />
-              </div>
-              <h3 className={styles.actionTitle}>Track Calories</h3>
-              <p className={styles.actionDescription}>
-                Calculate your daily calorie needs based on your goals
-              </p>
-            </div>
-
-            <div
-              className={styles.actionCard}
-              onClick={() => router.push('/favorites')}
-            >
-              <div className={styles.actionIcon}>
-                <Image src="/assets/workout.png" alt="My Favorites" width={60} height={60} />
-              </div>
-              <h3 className={styles.actionTitle}>My Favorites</h3>
-              <p className={styles.actionDescription}>
-                Access your saved favorite exercises quickly
-              </p>
-            </div>
-          </div>
+          <div className={styles.welcomeSection}><div><span className="eyebrow">Your space. Your pace.</span><h1 className={styles.welcomeTitle}>Good to see you, {user?.name?.split(' ')[0] || 'there'}.</h1><p className={styles.welcomeQuote}>A little movement, a little balance. What feels right today?</p></div><button className={styles.logWorkoutButton} onClick={() => setShowWorkoutLogger(true)}><Icon name="plus" size={18} />Log a workout</button></div>
+          <div className={styles.quickActions}>{[
+            ['/features/workout/list_of_muscle', 'dumbbell', 'Find a workout', 'A movement for every part of your routine.'],
+            ['/features/calories/personal_information_box', 'leaf', 'Plan your calories', 'Get a daily starting point for your nutrition.'],
+            ['/notes', 'note', 'Your notebook', 'Make room for ideas, plans and reflections.'],
+            ['/favorites', 'heart', 'Saved exercises', 'Your go-to movements, ready when you are.'],
+          ].map(([href,icon,title,description]) => <Link href={href} className={styles.actionCard} key={href}><span className={styles.actionIcon}><Icon name={icon} size={23} /></span><h3 className={styles.actionTitle}>{title}</h3><p className={styles.actionDescription}>{description}</p></Link>)}</div>
 
           {/* Stats Section */}
           <div className={styles.statsSection}>
-            <h2 className={styles.sectionTitle}>Your Stats</h2>
+            <h2 className={styles.sectionTitle}>Your progress, at a glance</h2>
             {isLoading ? (
               <div className={styles.loadingState}>Loading your stats...</div>
             ) : (
@@ -259,7 +215,7 @@ const HomePage = () => {
                   <p className={styles.statValue}>
                     {calorieInfo && calorieInfo.results && calorieInfo.results.calorieNeed
                       ? `${calorieInfo.results.calorieNeed}`
-                      : 'Not set'}
+                      : 'No plan yet'}
                   </p>
                   {calorieInfo && calorieInfo.results && calorieInfo.personalInfo && calorieInfo.personalInfo.goal && (
                     <p className={styles.statSubtext}>
@@ -300,7 +256,7 @@ const HomePage = () => {
                 {activities.length > 0 ? (
                   activities.map(activity => (
                     <div key={activity.id} className={styles.activityItem}>
-                      <span className={styles.activityIcon}>🏋️</span>
+                      <span className={styles.activityIcon}><Icon name="dumbbell" /></span>
                       <div className={styles.activityContent}>
                         <span className={styles.activityText}>
                           {activity.title}
@@ -337,8 +293,8 @@ const HomePage = () => {
                   ))
                 ) : (
                   <div className={styles.emptyState}>
-                    <p>No recent workouts found</p>
-                    <p>Start logging your workouts to see them here!</p>
+                    <p>Your next chapter starts here.</p>
+                    <p>Log your first workout and we’ll keep a record of your effort.</p>
                   </div>
                 )}
               </div>
@@ -346,17 +302,7 @@ const HomePage = () => {
           </div>
 
           {/* Quick Actions */}
-          <div className={styles.quickActions}>
-            <button
-              className={styles.logWorkoutButton}
-              onClick={() => setShowWorkoutLogger(true)}
-            >
-              📝 Log Workout
-            </button>
-            <Link href="/workout-history" className={styles.historyButton}>
-              📊 View History
-            </Link>
-          </div>
+
         </main>
         <Footer />
 

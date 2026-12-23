@@ -1,87 +1,12 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-image: url('/assets/pagewormu.jpg');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-.pageContent {
-  flex: 1;
-  width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 40px clamp(16px, 4vw, 50px);
-  color: white;
-}
-
-.title {
-  margin: 0 0 28px;
-  font-size: clamp(24px, 3vw, 32px);
-  font-weight: 700;
-  font-family: var(--font-quicksand), 'Quicksand', sans-serif;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  gap: 32px;
-  align-items: start;
-}
-
-.card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid rgba(255, 184, 51, 0.25);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.85);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  text-align: center;
-}
-
-.label {
-  margin: 0;
-  color: #ffb833;
-  font-family: var(--font-quicksand), 'Quicksand', sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.exerciseLink {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.exerciseLink:focus-visible {
-  outline-offset: -4px;
-}
-
-.linkHint {
-  color: #f0f0f0;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .exerciseLink:hover {
-    background: rgba(255, 184, 51, 0.1);
-  }
-}
-
-@media (max-width: 600px) {
-  .pageContent {
-    padding: 24px 16px;
-  }
-
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-  }
-}
+.pageWrapper { composes: shell from './App.module.css'; }
+.pageContent { composes: page from './App.module.css'; }
+.title { composes: pageTitle from './App.module.css'; margin-bottom: 30px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,300px),1fr)); gap: 24px; align-items: start; }
+.card { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.card > div { border-radius: 0; box-shadow: none; }
+.label { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.5; }
+.exerciseLink { display: flex; flex-direction: column; gap: 7px; min-height: 94px; padding: 19px 22px; color: var(--ink); text-decoration: none; }
+.exerciseLink:hover { background: #f3f7ef; color: var(--brand); }
+.exerciseLink:focus-visible { outline-offset: -4px; }
+.linkHint { display: flex; gap: 7px; color: var(--brand); font-family: var(--font-body); font-size: 11px; font-weight: 550; }
+@media (max-width: 600px) { .grid { grid-template-columns: minmax(0,1fr); gap: 22px; } }

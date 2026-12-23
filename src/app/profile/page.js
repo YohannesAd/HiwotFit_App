@@ -219,7 +219,7 @@ const ProfilePage = () => {
       <div className={styles.pageWrapper}>
         <Navbar />
         <main className={styles.pageContent}>
-          <h1 className={styles.title}>Your Profile</h1>
+          <h1 className={styles.title}>Your profile</h1>
 
           {user && (
             <div className={styles.profileContainer}>
@@ -297,7 +297,7 @@ const ProfilePage = () => {
                     className={styles.updateButton}
                     disabled={isLoading}
                   >
-                    {isLoading ? 'Updating...' : 'Update Profile'}
+                    {isLoading ? 'Updating...' : 'Save changes'}
                   </button>
 
                   <button
@@ -306,7 +306,7 @@ const ProfilePage = () => {
                     className={styles.saveReturnButton}
                     disabled={isLoading}
                   >
-                    {isLoading ? 'Saving...' : 'Save & Return to Home'}
+                    {isLoading ? 'Saving...' : 'Save and return'}
                   </button>
                 </div>
               </form>

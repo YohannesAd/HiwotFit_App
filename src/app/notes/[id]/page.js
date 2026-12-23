@@ -232,7 +232,7 @@ const ViewNotePage = ({ params }) => {
         <main className={styles.pageContent}>
           <div className={styles.header}>
             <h1 className={styles.title}>
-              {isEditing ? 'Edit Note' : 'View Note'}
+              {isEditing ? 'Edit note' : 'Your note'}
             </h1>
             <div className={styles.headerActions}>
               <button
@@ -264,7 +264,7 @@ const ViewNotePage = ({ params }) => {
                     className={styles.saveButton}
                     disabled={!isFormValid || isSaving || isReadingImages}
                   >
-                    {isSaving ? 'Saving...' : isReadingImages ? 'Adding pictures...' : 'Save'}
+                    {isSaving ? 'Saving...' : isReadingImages ? 'Adding pictures...' : 'Save changes'}
                   </button>
                 </>
               )}

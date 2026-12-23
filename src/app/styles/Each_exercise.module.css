@@ -1,126 +1,14 @@
-/* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Quicksand:wght@400;500;600;700&display=swap');
-
-.pageWrapper {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background-image: url('/assets/pagewormu.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-    overflow-x: hidden;
-  }
-
-  .page {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: flex-start;
-    padding: 50px 5%;
-    gap: 50px;
-    color: white;
-  }
-
-  .videoSection {
-    flex: 1;
-    min-width: 0;
-    max-width: 640px;
-  }
-
-  .infoSection {
-    flex: 1;
-    max-width: 500px;
-    background-color: rgba(0, 0, 0, 0.85);
-    padding: 30px;
-    border-radius: 12px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 184, 51, 0.1); /* Subtle border with orange tint */
-  }
-
-
-
-.titleRow {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 15px;
-  }
-
-  .title {
-    font-size: 32px;
-    font-family: var(--font-montserrat), 'Montserrat', sans-serif;
-    font-weight: 700;
-    margin-bottom: 0;
-    color: #FFB833; /* Slightly warmer orange */
-    letter-spacing: 0.5px;
-    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
-  }
-
-  .description {
-    font-size: 17px;
-    margin-bottom: 25px;
-    font-family: var(--font-quicksand), 'Quicksand', sans-serif;
-    font-weight: 500;
-    line-height: 1.6;
-    color: #f0f0f0; /* Slightly off-white for better eye comfort */
-  }
-
-  .details p {
-    font-size: 16px;
-    line-height: 1.6;
-    font-family: var(--font-quicksand), 'Quicksand', sans-serif;
-    margin-bottom: 12px;
-    color: #f0f0f0;
-  }
-
-  .details ul {
-    font-size: 16px;
-    line-height: 1.6;
-    font-family: var(--font-quicksand), 'Quicksand', sans-serif;
-    list-style-type: disc;
-    padding-left: 20px;
-    margin-bottom: 20px;
-    color: #f0f0f0;
-  }
-
-  .details li {
-    margin-bottom: 8px;
-  }
-
-  .details strong {
-    font-weight: 600;
-    color: #FFB833; /* Match heading color for consistency */
-  }
-
-  @media (max-width: 900px) {
-    .page {
-      flex-direction: column;
-      align-items: center;
-      padding: 24px 16px;
-      gap: 24px;
-    }
-
-    .videoSection,
-    .infoSection {
-      flex: none;
-      width: 100%;
-      min-width: 0;
-      max-width: 640px;
-    }
-
-    .infoSection {
-      padding: 24px 20px;
-    }
-
-    .titleRow {
-      gap: 12px;
-    }
-
-    .title {
-      min-width: 0;
-      font-size: clamp(24px, 6vw, 32px);
-      overflow-wrap: anywhere;
-    }
-  }
+.pageWrapper { composes: shell from './App.module.css'; }
+.page { composes: page from './App.module.css'; display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); gap: 32px; align-items: start; }
+.videoSection { min-width: 0; width: 100%; position: sticky; top: 110px; }
+.infoSection { min-width: 0; padding: 30px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.titleRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 20px; }
+.title { font-size: clamp(23px,2.5vw,30px); color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.description { color: var(--muted); font-size: 14px; line-height: 1.85; margin: 0 0 26px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+.details p { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 0 0 17px; }
+.details strong { display: block; color: var(--ink); font-size: 12px; font-weight: 650; margin-bottom: 5px; }
+.details ul { margin: 10px 0 24px; padding-left: 19px; color: var(--muted); font-size: 13px; line-height: 1.85; }
+.details li { padding-left: 4px; margin-bottom: 10px; }
+.details li::marker { color: var(--brand); }
+@media (max-width: 900px) { .page { grid-template-columns: minmax(0,1fr); gap: 24px; max-width: 740px; } .videoSection { position: static; } }
+@media (max-width: 600px) { .infoSection { padding: 24px 21px; } }

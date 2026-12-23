@@ -1,99 +1,15 @@
-.pageWrapper {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-  background-image: url(../../../public/assets/pagewormu.jpg);
-  background-size: cover;
-  background-position: center;
-  overflow-x: hidden;
-}
-
-.pageContent {
-  flex: 1;
-  padding: 20px;
-  padding-top: 40px; /* Reduced since navbar is now sticky */
-  padding-bottom: 40px; /* Add bottom padding to prevent content from touching footer */
-  color: white;
-}
-
-.title {
-  font-size: 24px;
-  font-weight: bold;
-  font-family: Quicksand;
-  margin: 20px 0 30px 30px; /* Reduced margins for more compact layout */
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  row-gap: 60px; /* Reduced from 100px to 60px */
-  column-gap: 60px; /* Reduced from 90px to 60px */
-  padding: 0 30px;
-  margin-top: 40px; /* Reduced from 80px to 40px */
-  margin-bottom: 40px; /* Add bottom margin to prevent content from touching footer */
-}
-
-/* Muscle group card: text + image block */
-.muscleCard {
-  text-align: center;
-  margin-top: -20px; /* Reduced from -50px to -20px for more compact layout */
-  transition: all 0.9s ease;
-  opacity: 1;
-  transform: scale(1);
-}
-
-/* Hover effect without blur - only affects the hovered card */
-.muscleCard:hover {
-  opacity: 1;
-  transform: scale(0.95);
-  z-index: 1;
-  cursor: pointer;
-
-  /* Add orange glow border effect */
-  box-shadow: 0 0 15px 3px orange;
-  border-radius: 10px;
-  background-color: rgba(255, 165, 0, 0.1); /* subtle orange tint */
-}
-
-/* Text styling */
-.muscleCard p {
-  color: orange;
-  font-family: Quicksand;
-  font-weight: 700;
-  font-size: 20px;
-  margin-bottom: 10px;
-  transition: all 0.3s ease;
-}
-
-/* Text glow on hover */
-.muscleCard:hover p {
-  text-shadow: 0 0 8px orange;
-}
-
-/* Responsive design for laptop screens */
-@media screen and (min-width: 1024px) and (max-width: 1920px) {
-  .pageWrapper {
-    min-height: 100vh;
-  }
-
-  .grid {
-    grid-template-columns: repeat(3, 1fr); /* Force 3 columns on laptop screens */
-    max-width: 1200px; /* Limit maximum width */
-    margin-left: auto;
-    margin-right: auto;
-    row-gap: 50px; /* Consistent spacing */
-    column-gap: 50px;
-  }
-
-  .pageContent {
-    padding: 20px 40px; /* More horizontal padding on larger screens */
-  }
-}
-
-/* For larger laptop screens (1440p and above) */
-@media screen and (min-width: 1440px) {
-  .grid {
-    row-gap: 60px;
-    column-gap: 60px;
-  }
-}
+.pageWrapper { composes: shell from './App.module.css'; }
+.pageContent { composes: page from './App.module.css'; }
+.title { composes: pageTitle from './App.module.css'; margin-top: 9px; }
+.subtitle { composes: subtitle from './App.module.css'; }
+.grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; }
+.muscleCard { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); text-decoration: none; }
+.muscleCard:hover { border-color: #9db69a; box-shadow: 0 8px 24px rgba(31,55,36,.08); }
+.imageWrapper { position: relative; width: 100%; aspect-ratio: 1.8; background: #e8ede1; overflow: hidden; }
+.imageWrapper img { object-fit: cover; }
+.cardInfo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 19px 22px; }
+.label { font-size: 19px; margin-bottom: 5px; }
+.cardInfo p { color: var(--muted); font-size: 11px; }
+.cardInfo > span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: var(--brand); background: var(--brand-soft); }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) { .grid { gap: 14px; } .cardInfo { padding: 15px 12px; } .label { font-size: 16px; } .cardInfo > span { width: 25px; height: 25px; } .imageWrapper { aspect-ratio: 1.2; } }

@@ -109,14 +109,14 @@ You can reply directly to this email to respond to the user.
       to: 'hiowtfit@gmail.com',
       subject: subject,
       text: textContent,
-      html: htmlContent
+      html: htmlContent,
+      replyTo: email,
     });
 
     if (!emailSent) {
-      console.error('Failed to send contact form email');
       return NextResponse.json(
-        { error: 'Failed to send message. Please try again later.' },
-        { status: 500 }
+        { error: 'We could not confirm delivery. Your message is still in the form. Please try again later or email hiowtfit@gmail.com directly.' },
+        { status: 503 }
       );
     }
 

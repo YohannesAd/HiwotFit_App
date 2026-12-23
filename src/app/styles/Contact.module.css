@@ -1,97 +1,13 @@
-.contactContainer {
-  max-width: 700px;
-  margin: 40px auto;
-  padding: 0 16px;
-  background: #232020;
-  border-radius: 10px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-}
-
-.contactTitle {
-  font-size: 2.2rem;
-  font-weight: 800;
-  color: #e38e0f;
-  margin-bottom: 18px;
-  text-align: center;
-  letter-spacing: 1px;
-}
-
-.contactText {
-  font-size: 1.08rem;
-  color: #f3f3f3;
-  line-height: 1.7;
-  margin-bottom: 18px;
-  text-align: justify;
-}
-
-.contactForm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 24px;
-}
-
-.inputField {
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid #444;
-  font-size: 1rem;
-  background: #181616;
-  color: #fff;
-}
-
-.textArea {
-  min-height: 100px;
-  resize: vertical;
-}
-
-.submitButton {
-  background: #e38e0f;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 12px 0;
-  font-size: 1.1rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.submitButton:hover:not(:disabled) {
-  background: #b86d00;
-}
-
-.submitButton:disabled {
-  background: #666;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
-
-/* Message styles */
-.message {
-  padding: 12px 16px;
-  border-radius: 6px;
-  margin-bottom: 20px;
-  font-weight: 500;
-  text-align: center;
-}
-
-.successMessage {
-  background-color: #d4edda;
-  color: #155724;
-  border: 1px solid #c3e6cb;
-}
-
-.errorMessage {
-  background-color: #f8d7da;
-  color: #721c24;
-  border: 1px solid #f5c6cb;
-}
-
-/* Input field disabled state */
-.inputField:disabled {
-  background: #2a2a2a;
-  color: #999;
-  cursor: not-allowed;
-  opacity: 0.6;
-}
+.pageWrapper { composes: shell from './App.module.css'; }
+.contactContainer { composes: page from './App.module.css'; max-width: 720px; }
+.contactTitle { composes: pageTitle from './App.module.css'; margin-top: 12px; }
+.contactText { color: var(--muted); font-size: 14px; line-height: 1.9; margin-bottom: 27px; }
+.contactText a { color: var(--brand); }
+.formCard { composes: panel from './App.module.css'; }
+.contactForm { display: grid; gap: 21px; }
+.contactForm > div { display: grid; gap: 8px; }
+.inputField { width: 100%; }
+.textArea { min-height: 170px; }
+.submitButton { composes: primaryButton from './App.module.css'; justify-self: start; }
+.successMessage { composes: success from './App.module.css'; margin-bottom: 22px; }
+.errorMessage { composes: error from './App.module.css'; margin-bottom: 22px; }

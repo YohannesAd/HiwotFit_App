@@ -75,10 +75,10 @@ const DashboardPage = () => {
       <div className={styles.pageWrapper}>
         <Navbar />
         <main className={styles.pageContent}>
-          <h1 className={styles.title}>Your Dashboard</h1>
+          <h1 className={styles.title}>Saved calorie plans</h1>
 
           <div className={styles.dashboardSection}>
-            <h2>Saved Calorie Calculations</h2>
+            <h2>Your nutrition, kept together</h2>
 
             {isLoading ? (
               <p className={styles.loadingText}>Loading your calculations...</p>

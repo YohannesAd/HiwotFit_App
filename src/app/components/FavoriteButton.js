@@ -16,7 +16,7 @@ const FavoriteButton = ({ exercise }) => {
       if (response.ok) {
         const data = await response.json();
         const isInFavorites = data.favorites.some(
-          fav => fav.exerciseName === exerciseName && fav.category === category
+          fav => fav.exerciseId === exercise.id
         );
         setIsFavorite(isInFavorites);
       }

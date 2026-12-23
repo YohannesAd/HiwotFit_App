@@ -89,7 +89,7 @@ const CreateNotePage = () => {
         <Navbar />
         <main className={styles.pageContent}>
           <div className={styles.header}>
-            <h1 className={styles.title}>Create Note</h1>
+            <h1 className={styles.title}>New note</h1>
             <div className={styles.headerActions}>
               <button
                 type="button"
@@ -105,7 +105,7 @@ const CreateNotePage = () => {
                 className={styles.doneButton}
                 disabled={!isFormValid || isLoading || isReadingImages}
               >
-                {isLoading ? 'Saving...' : isReadingImages ? 'Adding pictures...' : 'Done'}
+                {isLoading ? 'Saving...' : isReadingImages ? 'Adding pictures...' : 'Save note'}
               </button>
             </div>
           </div>
