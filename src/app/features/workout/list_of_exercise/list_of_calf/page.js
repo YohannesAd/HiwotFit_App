@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import Link from 'next/link';
+import ExerciseCard from '@/app/components/ExerciseCard';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import styles from '@/app/styles/List_of_all_exercise.module.css';
@@ -36,37 +36,8 @@ const CalfExerciseList = () => {
       <main className={styles.pageContent}>
         <h1 className={styles.title}>Calf Exercises</h1>
         <div className={styles.grid}>
-          {calfExercises.map((exercise, index) => (
-            exercise.path ? (
-              <Link href={exercise.path} key={index} className={styles.card}>
-                <div className={styles.videoWrapper}>
-                  <iframe
-                    src={exercise.embedUrl}
-                    title={exercise.title}
-                    width="100%"
-                    height="200"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                  ></iframe>
-                  <div className={styles.clickOverlay}></div>
-                </div>
-                <p className={styles.label}>{exercise.title}</p>
-              </Link>
-            ) : (
-              <div key={index} className={styles.card}>
-                <div className={styles.videoWrapper}>
-                  <iframe
-                    src={exercise.embedUrl}
-                    title={exercise.title}
-                    width="100%"
-                    height="200"
-                    style={{ border: 0 }}
-                    allowFullScreen
-                  ></iframe>
-                </div>
-                <p className={styles.label}>{exercise.title}</p>
-              </div>
-            )
+          {calfExercises.map(exercise => (
+            <ExerciseCard key={exercise.path || exercise.embedUrl} exercise={exercise} />
           ))}
         </div>
       </main>

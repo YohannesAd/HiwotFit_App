@@ -131,6 +131,10 @@ export function AuthProvider({ children }) {
       const data = await response.json();
       console.log('AuthContext - Login response:', { status: response.status, data });
 
+      if (response.status === 401) {
+        return { success: false, error: data.error || 'Invalid email or password' };
+      }
+
       if (!response.ok) {
         throw new Error(data.error || 'Login failed');
       }

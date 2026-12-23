@@ -103,6 +103,20 @@ npm run dev:system-ca
 These commands enable Node's `--use-system-ca` option and keep TLS certificate
 verification enabled. The regular development and deployment commands are unchanged.
 
+### Checking mobile workout videos
+
+Exercise videos share a responsive player with a full-width preview. Tap the play
+button to load YouTube, or use **View instructions** below a list video to open
+the exercise details.
+
+Some Chrome versions render cross-site iframes at the wrong scale when Device
+Mode's emulated pixel ratio differs from the display's pixel ratio
+([Chromium issue 590532657](https://issues.chromium.org/issues/590532657)).
+If YouTube appears only in a corner of a correctly sized player, check the layout
+in Responsive mode at 393 × 852 with a DPR matching the desktop display, or check
+on a physical phone. Chrome documents the DPR control under
+[Device Mode](https://developer.chrome.com/docs/devtools/device-mode#dpr).
+
 ## 👨‍💻 Developer
 
 **Yohannes Addmasie** - [GitHub](https://github.com/YohannesAd)

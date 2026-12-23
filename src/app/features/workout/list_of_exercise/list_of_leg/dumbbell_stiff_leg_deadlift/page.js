@@ -3,6 +3,7 @@ import React from 'react';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import FavoriteButton from '@/app/components/FavoriteButton';
+import YouTubePlayer from '@/app/components/YouTubePlayer';
 import styles from '@/app/styles/Each_exercise.module.css';
 
 const DumbbellStiffLegDeadliftPage = () => {
@@ -20,13 +21,7 @@ const DumbbellStiffLegDeadliftPage = () => {
       <Navbar />
       <main className={styles.page}>
         <div className={styles.videoSection}>
-          <iframe
-            className={styles.video}
-            src="https://www.youtube.com/embed/cYKYGwcg0U8?si=yXRUNtrMdsX5yd8l"
-            title="Dumbbell Stiff Legged Deadlift"
-            style={{ border: 0 }}
-            allowFullScreen
-          />
+          <YouTubePlayer src={exercise.embedUrl} title={exercise.title} />
         </div>
         <div className={styles.infoSection}>
           <div className={styles.titleRow}>

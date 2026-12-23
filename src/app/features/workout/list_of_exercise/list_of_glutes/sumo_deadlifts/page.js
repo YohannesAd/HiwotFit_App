@@ -3,6 +3,7 @@ import React from 'react';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import FavoriteButton from '@/app/components/FavoriteButton';
+import YouTubePlayer from '@/app/components/YouTubePlayer';
 import styles from '@/app/styles/Each_exercise.module.css';
 
 const SumoDeadliftsPage = () => {
@@ -20,13 +21,7 @@ const SumoDeadliftsPage = () => {
       <Navbar />
       <main className={styles.page}>
         <div className={styles.videoSection}>
-          <iframe
-            className={styles.video}
-            src="https://www.youtube.com/embed/pfSMst14EFk?si=Vy38HmRitc1z69t9"
-            title="Sumo Deadlifts"
-            style={{ border: 0 }}
-            allowFullScreen
-          />
+          <YouTubePlayer src={exercise.embedUrl} title={exercise.title} />
         </div>
         <div className={styles.infoSection}>
           <div className={styles.titleRow}>

@@ -3,6 +3,7 @@ import React from 'react';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import FavoriteButton from '@/app/components/FavoriteButton';
+import YouTubePlayer from '@/app/components/YouTubePlayer';
 import styles from '@/app/styles/Each_exercise.module.css';
 
 const HangingStraightLegRaisesPage = () => {
@@ -20,13 +21,7 @@ const HangingStraightLegRaisesPage = () => {
       <Navbar />
       <main className={styles.page}>
         <div className={styles.videoSection}>
-          <iframe
-            className={styles.video}
-            src="https://www.youtube.com/embed/7FwGZ8qY5OU?si=sncwvP1uUS3N7U5X"
-            title="Hanging Straight Leg Raises"
-            style={{ border: 0 }}
-            allowFullScreen
-          />
+          <YouTubePlayer src={exercise.embedUrl} title={exercise.title} />
         </div>
         <div className={styles.infoSection}>
           <div className={styles.titleRow}>
