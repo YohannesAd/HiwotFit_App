@@ -6,6 +6,8 @@
  */
 
 import mongoose from 'mongoose';
+import { MUSCLE_GROUPS } from '../../domain/constants.js';
+import { finiteNumber, wholeCount } from '../validators.js';
 
 // Define the schema for individual exercises within a workout
 const ExerciseSchema = new mongoose.Schema({
@@ -23,14 +25,20 @@ const ExerciseSchema = new mongoose.Schema({
   },
   sets: {
     type: Number,
+    min: 0,
+    validate: wholeCount,
     default: 0,
   },
   reps: {
     type: Number,
+    min: 0,
+    validate: wholeCount,
     default: 0,
   },
   weight: {
     type: Number,
+    min: 0,
+    validate: finiteNumber,
     default: 0,
   },
   weightUnit: {
@@ -40,6 +48,8 @@ const ExerciseSchema = new mongoose.Schema({
   },
   duration: {
     type: Number, // in minutes
+    min: 0,
+    validate: finiteNumber,
     default: 0,
   },
   notes: {
@@ -68,7 +78,7 @@ const WorkoutSessionSchema = new mongoose.Schema({
   primaryMuscleGroup: {
     type: String,
     required: true,
-    enum: ['chest', 'back', 'shoulders', 'arms', 'legs', 'core', 'calf', 'glutes', 'full_body'],
+    enum: MUSCLE_GROUPS,
   },
 
   // Exercises performed in this session
@@ -83,6 +93,10 @@ const WorkoutSessionSchema = new mongoose.Schema({
   endTime: {
     type: Date,
     required: true,
+    validate: {
+      validator: function(value) { return !this.startTime || value > this.startTime; },
+      message: 'End time must be after start time',
+    },
   },
 
   // Total duration in minutes
@@ -90,11 +104,14 @@ const WorkoutSessionSchema = new mongoose.Schema({
     type: Number,
     required: true,
     min: [1, 'Duration must be at least 1 minute'],
+    validate: finiteNumber,
   },
 
   // Estimated calories burned
   caloriesBurned: {
     type: Number,
+    min: 0,
+    validate: finiteNumber,
     default: 0,
   },
 

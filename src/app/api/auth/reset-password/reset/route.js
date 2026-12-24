@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/validation';
 import { authJson, authError, validPassword } from '@/lib/auth/http';
 import { removeAuthCookie } from '@/lib/auth/jwt';
 import { limitAuthRequest } from '@/lib/auth/rateLimit';
@@ -5,7 +6,7 @@ import { completePasswordReset, resetTokenHash } from '@/lib/auth/passwordReset'
 
 export async function POST(request) {
   try {
-    const body = await request.json();
+    const body = await readJson(request);
     if (typeof body?.resetToken !== 'string' || !/^[a-f0-9]{64}$/.test(body.resetToken)) {
       return authJson({ error: 'Invalid or expired reset token' }, 400);
     }

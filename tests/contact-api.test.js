@@ -1,23 +1,14 @@
 // Run: node --experimental-vm-modules --test tests/contact-api.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { SourceTextModule, SyntheticModule } from 'node:vm';
-import { NextResponse } from 'next/server.js';
+import { createLoader } from './helpers/security.js';
 
 async function loadContact(delivered) {
   const messages = [];
-  const route = new SourceTextModule(await readFile(new URL('../src/app/api/contact/route.js', import.meta.url), 'utf8'));
-  await route.link(specifier => {
-    const dependency = specifier === 'next/server'
-      ? { NextResponse }
-      : { sendEmail: async message => { messages.push(message); return delivered; } };
-    return new SyntheticModule(Object.keys(dependency), function () {
-      for (const [key, value] of Object.entries(dependency)) this.setExport(key, value);
-    });
-  });
-  await route.evaluate();
-  return { POST: route.namespace.POST, messages };
+  const { POST } = await createLoader({
+    '@/lib/email/sendEmail': { sendEmail: async message => { messages.push(message); return delivered; } },
+  }).load('src/app/api/contact/route.js');
+  return { POST, messages };
 }
 
 const body = { name: 'Visitor', email: 'visitor@example.invalid', feedback: 'A question about workouts.' };

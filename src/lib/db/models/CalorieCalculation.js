@@ -6,6 +6,8 @@
  */
 
 import mongoose from 'mongoose';
+import { CALORIE_CHOICES } from '../../domain/constants.js';
+import { finiteNumber } from '../validators.js';
 
 // Define the schema for the CalorieCalculation model
 const CalorieCalculationSchema = new mongoose.Schema({
@@ -26,44 +28,47 @@ const CalorieCalculationSchema = new mongoose.Schema({
   personalInfo: {
     age: {
       type: Number,
+      validate: finiteNumber,
       required: true,
       min: [1, 'Age must be at least 1'],
       max: [120, 'Age must be less than 120'],
     },
     weight: {
       type: Number,
+      validate: finiteNumber,
       required: true,
       min: [1, 'Weight must be at least 1'],
     },
     weightUnit: {
       type: String,
       required: true,
-      enum: ['kg', 'lb'],
+      enum: CALORIE_CHOICES.weightUnit,
     },
     height: {
       type: Number,
+      validate: finiteNumber,
       required: true,
       min: [1, 'Height must be at least 1'],
     },
     heightUnit: {
       type: String,
       required: true,
-      enum: ['cm', 'inch', 'ft/in'],
+      enum: CALORIE_CHOICES.heightUnit,
     },
     gender: {
       type: String,
       required: true,
-      enum: ['male', 'female'],
+      enum: CALORIE_CHOICES.gender,
     },
     activity: {
       type: String,
       required: true,
-      enum: ['sedentary', 'light', 'moderate', 'very_active', 'extremely_active'],
+      enum: CALORIE_CHOICES.activity,
     },
     goal: {
       type: String,
       required: true,
-      enum: ['cut', 'bulk', 'maintain'],
+      enum: CALORIE_CHOICES.goal,
     },
   },
 
@@ -71,38 +76,46 @@ const CalorieCalculationSchema = new mongoose.Schema({
   results: {
     calorieNeed: {
       type: Number,
+      validate: finiteNumber,
       required: true,
     },
     maintenanceCalories: {
       type: Number,
+      validate: finiteNumber,
       required: false,
       default: 0,
     },
     activityCalories: {
       type: Number,
+      validate: finiteNumber,
       required: false,
       default: 0,
     },
     bmr: {
       type: Number,
+      validate: finiteNumber,
       required: false,
       default: 0,
     },
     tdee: {
       type: Number,
+      validate: finiteNumber,
       required: false,
       default: 0,
     },
     protein: {
       type: Number,
+      validate: finiteNumber,
       required: true,
     },
     carbs: {
       type: Number,
+      validate: finiteNumber,
       required: true,
     },
     fat: {
       type: Number,
+      validate: finiteNumber,
       required: true,
     },
     deficitInfo: {
@@ -113,6 +126,7 @@ const CalorieCalculationSchema = new mongoose.Schema({
     // Legacy field for backward compatibility
     calorieBurn: {
       type: Number,
+      validate: finiteNumber,
       required: false,
       default: 0,
     },

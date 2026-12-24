@@ -6,6 +6,7 @@
  */
 
 import mongoose from 'mongoose';
+import { ACTIVITY_TYPES } from '../../domain/constants.js';
 
 // Define the schema for the UserActivity model
 const UserActivitySchema = new mongoose.Schema({
@@ -20,15 +21,7 @@ const UserActivitySchema = new mongoose.Schema({
   activityType: {
     type: String,
     required: true,
-    enum: [
-      'workout_completed',
-      'favorite_added',
-      'favorite_removed',
-      'calorie_calculation_created',
-      'calorie_calculation_updated',
-      'profile_updated',
-      'account_created'
-    ],
+    enum: ACTIVITY_TYPES,
   },
   
   // Activity title/description

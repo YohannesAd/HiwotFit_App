@@ -6,6 +6,7 @@
  */
 
 import mongoose from 'mongoose';
+import { wholeCount } from '../validators.js';
 import { getNoteContentError } from '../../../utils/noteContent.js';
 
 // Define the schema for the Note model
@@ -61,6 +62,8 @@ const NoteSchema = new mongoose.Schema({
     },
     fileSize: {
       type: Number,
+      min: 0,
+      validate: wholeCount,
       required: true,
     },
     fileData: {

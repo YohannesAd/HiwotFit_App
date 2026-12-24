@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/validation';
 import dbConnect from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
 import { getCurrentUser } from '@/lib/auth/jwt';
@@ -7,7 +8,7 @@ export async function PUT(request) {
   try {
     const currentUser = await getCurrentUser();
     if (!currentUser) return authJson({ error: 'Unauthorized' }, 401);
-    const data = await request.json();
+    const data = await readJson(request);
     const updates = {};
     for (const field of ['name', 'username', 'profilePicture']) {
       if (data?.[field] === undefined) continue;

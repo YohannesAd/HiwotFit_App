@@ -6,6 +6,7 @@
  */
 
 import mongoose from 'mongoose';
+import { EMAIL_PATTERN } from '../../email/address.js';
 
 // Define the schema for the User model
 const UserSchema = new mongoose.Schema({
@@ -23,10 +24,7 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: [true, 'Please provide an email'],
     unique: true,
-    match: [
-      /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-      'Please provide a valid email address',
-    ],
+    match: [EMAIL_PATTERN, 'Please provide a valid email address'],
     lowercase: true,
     trim: true,
   },

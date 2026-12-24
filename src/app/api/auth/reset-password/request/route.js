@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/validation';
 import { after } from 'next/server';
 import { authJson, authError, normalizeEmail } from '@/lib/auth/http';
 import { limitAuthRequest, consumeLimit } from '@/lib/auth/rateLimit';
@@ -9,7 +10,7 @@ const accepted = () => authJson({ message: 'If your email is registered, you wil
 
 export async function POST(request) {
   try {
-    const email = normalizeEmail((await request.json())?.email);
+    const email = normalizeEmail((await readJson(request))?.email);
     if (!email) return authJson({ error: 'A valid email is required' }, 400);
     getJwtSecret();
     // Apply the same persistent limits to existing and unknown email addresses.

@@ -102,7 +102,7 @@ test('favorites and stats use the session owner for user lookups and aggregates'
   assert.equal((await individual.DELETE(request({ userId: otherId }), { params: Promise.resolve({ id: 'not-owned' }) })).status, 404);
   const stats = await loader.load('src/app/api/stats/route.js');
   assert.equal((await stats.GET()).status, 200);
-  for (const call of repositories.User.calls) assert.equal(call.id, userId);
+  for (const call of repositories.User.calls) assert.equal(call.id || call.query._id, userId);
   for (const call of repositories.WorkoutSession.calls) {
     if (call.method === 'aggregate') assert.equal(String(call.pipeline[0].$match.userId), userId);
     else assert.equal(String(call.query.userId), userId);
@@ -112,7 +112,7 @@ test('favorites and stats use the session owner for user lookups and aggregates'
 test('resource creation ignores client-supplied ownership', async () => {
   for (const [routeName, model, body] of [
     ['notes', 'Note', { title: 'A note', content: 'Content' }],
-    ['calories', 'CalorieCalculation', { personalInfo: { goal: 'maintain' }, results: { calorieNeed: 2000 } }],
+    ['calories', 'CalorieCalculation', { personalInfo: { age: 30, weight: 70, height: 175, weightUnit: 'kg', heightUnit: 'cm', gender: 'male', activity: 'moderate', goal: 'maintain' }, results: { calorieNeed: 2000, protein: 150, carbs: 250, fat: 70 } }],
     ['workouts', 'WorkoutSession', { name: 'Workout', primaryMuscleGroup: 'chest', startTime: '2026-01-01T12:00:00Z', endTime: '2026-01-01T12:30:00Z' }],
   ]) {
     const { loader, repositories } = fixture();
@@ -134,18 +134,14 @@ test('diagnostic and disabled legacy auth endpoints have been removed', async ()
 test('favorite additions mutate only the account selected by the session', async () => {
   const { loader, repositories } = fixture();
   const owner = repositories.User.records[0];
-  const lookups = [];
-  repositories.User.findById = async id => {
-    lookups.push(id);
-    return { ...owner, favoriteExercises: owner.favoriteExercises, save: async () => {} };
-  };
   const route = await loader.load('src/app/api/favorites/route.js');
   const response = await route.POST(request({
     userId: otherId, exerciseId: 'push-up', title: 'Push up', category: 'chest',
     path: '/features/workout/push-up', embedUrl: 'https://www.youtube.com/embed/example',
   }));
   assert.equal(response.status, 200);
-  assert.deepEqual(lookups, [userId]);
+  assert.equal(repositories.User.calls[0].query._id, userId);
+  assert.ok(repositories.User.calls[0].changes.$push.favoriteExercises);
   assert.equal(owner.favoriteExercises.length, 1);
   assert.equal(repositories.UserActivity.calls[0].data.userId, userId);
 });

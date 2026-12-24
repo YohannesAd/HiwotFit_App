@@ -35,24 +35,24 @@ export function createLoader(overrides = {}) {
     const path = fileFor(specifier, parent);
     const key = path || specifier;
     if (modules.has(key)) return modules.get(key);
-    let loadedModule;
-    if (replacements.has(key) || !path) {
-      const exports = replacements.has(key) ? replacements.get(key) : await import(specifier);
-      loadedModule = new SyntheticModule(Object.keys(exports), function () {
-        for (const [name, value] of Object.entries(exports)) this.setExport(name, value);
-      });
-    } else {
-      if (path.includes('/models/') || path.includes('\\models\\')) {
-        throw new Error('Persistence must be explicitly mocked: ' + path);
+    const loading = (async () => {
+      let loadedModule;
+      if (replacements.has(key) || !path) {
+        const exports = replacements.has(key) ? replacements.get(key) : await import(specifier);
+        loadedModule = new SyntheticModule(Object.keys(exports), function () {
+          for (const [name, value] of Object.entries(exports)) this.setExport(name, value);
+        });
+      } else {
+        if (path.replaceAll('\\', '/').includes('/models/')) throw new Error('Persistence must be explicitly mocked: ' + path);
+        loadedModule = new SourceTextModule(await readFile(path, 'utf8'), { identifier: path });
+        await loadedModule.link(child => moduleFor(child, path));
       }
-      loadedModule = new SourceTextModule(await readFile(path, 'utf8'), { identifier: path });
-    }
-    modules.set(key, loadedModule);
-    if (loadedModule instanceof SourceTextModule) {
-      await loadedModule.link(child => moduleFor(child, path));
-    }
-    return loadedModule;
+      return loadedModule;
+    })();
+    modules.set(key, loading);
+    return loading;
   }
+
   return {
     async load(file) {
       const loadedModule = await moduleFor(resolve(root, file));
@@ -66,37 +66,67 @@ export function createLoader(overrides = {}) {
   };
 }
 
+function fieldValues(record, key) {
+  const [head, ...tail] = key.split('.');
+  const value = record?.[head];
+  if (!tail.length) return [value];
+  return (Array.isArray(value) ? value : [value]).flatMap(item => fieldValues(item, tail.join('.')));
+}
+
 function matches(record, query) {
   return Object.entries(query).every(([key, value]) => {
     if (key === '$or') return value.some(part => matches(record, part));
-    const actual = record[key];
+    const values = fieldValues(record, key);
     if (value && typeof value === 'object' && !(value instanceof Date) && value._bsontype !== 'ObjectId') {
       return Object.entries(value).every(([operator, expected]) => {
-        if (operator === '$gt') return actual != null && actual > expected;
-        if (operator === '$lt') return actual != null && actual < expected;
-        if (operator === '$type') return typeof actual === expected;
-        if (operator === '$exists') return (actual !== undefined) === expected;
-        throw new Error('Unsupported query: ' + operator);
+        if (operator === '$ne') return values.every(actual => String(actual) !== String(expected));
+        return values.some(actual => {
+          if (operator === '$gt') return actual != null && actual > expected;
+          if (operator === '$gte') return actual != null && actual >= expected;
+          if (operator === '$lt') return actual != null && actual < expected;
+          if (operator === '$lte') return actual != null && actual <= expected;
+          if (operator === '$type') return typeof actual === expected;
+          if (operator === '$exists') return (actual !== undefined) === expected;
+          throw new Error('Unsupported query: ' + operator);
+        });
       });
     }
-    return String(actual) === String(value);
+    return values.some(actual => String(actual) === String(value));
   });
 }
 
 function update(record, changes) {
   Object.assign(record, changes.$set || {});
   for (const [key, amount] of Object.entries(changes.$inc || {})) record[key] = (record[key] || 0) + amount;
+  for (const [key, item] of Object.entries(changes.$push || {})) (record[key] ||= []).push(structuredClone(item));
+  for (const [key, filter] of Object.entries(changes.$pull || {})) record[key] = (record[key] || []).filter(item => !matches(item, filter));
   for (const key of Object.keys(changes.$unset || {})) delete record[key];
 }
 
-function queryResult(value) {
-  const result = Promise.resolve(value);
-  result.select = () => result;
-  result.lean = () => result;
-  result.sort = () => result;
-  result.limit = () => result;
-  result.skip = () => result;
-  return result;
+function queryResult(value, call = {}) {
+  let skip = 0, limit = Infinity, sort;
+  return {
+    select(fields) { call.projection = fields; return this; },
+    lean() { call.lean = true; return this; },
+    sort(fields) { sort = fields; return this; },
+    skip(amount) { skip = amount; return this; },
+    limit(amount) { limit = amount; return this; },
+    then(onFulfilled, onRejected) {
+      let result = value;
+      if (Array.isArray(result)) {
+        result = [...result];
+        if (sort) result.sort((a, b) => {
+          for (const [key, direction] of Object.entries(sort)) {
+            if (a[key] < b[key]) return -direction;
+            if (a[key] > b[key]) return direction;
+          }
+          return 0;
+        });
+        result = result.slice(skip, skip + limit);
+      }
+      return Promise.resolve(result).then(onFulfilled, onRejected);
+    },
+  };
 }
 
 export function memoryRepository(initial = []) {
@@ -110,7 +140,8 @@ export function memoryRepository(initial = []) {
     countDocuments(query) { calls.push({ method: 'countDocuments', query }); return Promise.resolve(records.filter(doc => matches(doc, query)).length); },
     aggregate(pipeline) { calls.push({ method: 'aggregate', pipeline }); return Promise.resolve([]); },
     findOneAndUpdate(query, changes, options = {}) {
-      calls.push({ method: 'findOneAndUpdate', query, changes, options });
+      const call = { method: 'findOneAndUpdate', query, changes, options };
+      calls.push(call);
       let record = records.find(doc => matches(doc, query));
       if (!record && options.upsert) {
         if (records.some(doc => doc._id === query._id)) {
@@ -121,8 +152,9 @@ export function memoryRepository(initial = []) {
         record = { _id: query._id, ...changes.$setOnInsert };
         records.push(record);
       }
+      const before = structuredClone(record || null);
       if (record) update(record, changes);
-      return queryResult(structuredClone(record || null));
+      return queryResult(options.new ? structuredClone(record || null) : before, call);
     },
     async updateOne(query, changes, options = {}) {
       calls.push({ method: 'updateOne', query, changes, options });

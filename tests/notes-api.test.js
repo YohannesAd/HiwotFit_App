@@ -2,9 +2,7 @@
 // Run: node --experimental-vm-modules --test tests/notes-api.test.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { SourceTextModule, SyntheticModule } from 'node:vm';
-import { NextResponse } from 'next/server.js';
+import { createLoader } from './helpers/security.js';
 import mongoose from 'mongoose';
 import Note from '../src/lib/db/models/Note.js';
 import * as contentUtils from '../src/utils/noteContent.js';
@@ -19,41 +17,27 @@ test('create, reopen, edit and reopen a note containing text and multiple pictur
       records.set(doc.id, doc);
       return doc;
     },
-    async findOne(query) {
+    findOne(query) {
       const doc = records.get(query._id);
-      return doc?.userId.toString() === query.userId ? doc : null;
+      const result = Promise.resolve(doc?.userId.toString() === query.userId ? doc : null);
+      result.lean = () => result;
+      return result;
     },
     async findOneAndUpdate(query, data, options) {
       assert.equal(options.runValidators, true);
       const doc = await this.findOne(query);
       if (!doc) return null;
-      doc.set(data);
+      doc.set(data.$set || data);
       await doc.validate();
       return doc;
     },
   };
-  const dependencies = {
-    'next/server': { NextResponse },
-    'mongoose': { default: mongoose },
-    '@/lib/db/connect': { default: async () => {} },
+  const loader = createLoader({
     '@/lib/db/models/Note': { default: repository },
     '@/lib/auth/jwt': { getCurrentUser: async () => user },
-    '@/utils/noteContent': contentUtils,
-  };
-  async function loadRoute(file) {
-    const routeModule = new SourceTextModule(await readFile(new URL(file, import.meta.url), 'utf8'));
-    await routeModule.link(specifier => {
-      const exports = dependencies[specifier];
-      assert.ok(exports, 'Unexpected dependency: ' + specifier);
-      return new SyntheticModule(Object.keys(exports), function () {
-        for (const [key, value] of Object.entries(exports)) this.setExport(key, value);
-      });
-    });
-    await routeModule.evaluate();
-    return routeModule.namespace;
-  }
-  const collection = await loadRoute('../src/app/api/notes/route.js');
-  const individual = await loadRoute('../src/app/api/notes/[id]/route.js');
+  });
+  const collection = await loader.load('src/app/api/notes/route.js');
+  const individual = await loader.load('src/app/api/notes/[id]/route.js');
   const first = { type: 'image', id: 'image_1', fileName: 'workout.png', dataUrl: 'data:image/png;base64,' + 'A'.repeat(80000) };
   const second = { ...first, id: 'image_2' };
   const content = contentUtils.serializeNoteContent([{ type: 'text', text: 'Workout notes' }, first, second]);

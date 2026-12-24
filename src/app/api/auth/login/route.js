@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/validation';
 import bcrypt from 'bcryptjs';
 import dbConnect from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
@@ -10,7 +11,7 @@ const dummyHash = bcrypt.hashSync('unused-login-timing-value', 10);
 
 export async function POST(request) {
   try {
-    const body = await request.json();
+    const body = await readJson(request);
     const email = normalizeEmail(body?.email);
     const password = body?.password;
     if (!email || typeof password !== 'string' || !password || password.length > 1024) {

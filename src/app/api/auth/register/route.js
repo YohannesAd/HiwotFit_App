@@ -1,3 +1,4 @@
+import { readJson } from '@/lib/api/validation';
 import bcrypt from 'bcryptjs';
 import dbConnect from '@/lib/db/connect';
 import User from '@/lib/db/models/User';
@@ -9,7 +10,7 @@ const accepted = () => authJson({ message: 'If these details can be used, your a
 
 export async function POST(request) {
   try {
-    const body = await request.json();
+    const body = await readJson(request);
     const email = normalizeEmail(body?.email);
     const username = typeof body?.username === 'string' ? body.username.trim() : '';
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
