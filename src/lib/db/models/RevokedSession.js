@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const schema = new mongoose.Schema({
-  _id: String, // SHA-256 of the JWT; never store the credential itself.
+  _id: { type: String, required: true, match: /^[a-f0-9]{64}$/ }, // SHA-256 only, never the JWT.
   expiresAt: { type: Date, required: true, expires: 0 },
 });
 

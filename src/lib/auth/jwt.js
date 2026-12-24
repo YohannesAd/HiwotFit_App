@@ -63,14 +63,17 @@ export async function revokeSession(token) {
   }, { upsert: true });
 }
 
-export async function getCurrentUser() {
+export async function getCurrentUser({ includeProfilePicture = false } = {}) {
   const token = await getAuthCookie();
   const payload = token ? verifyToken(token) : null;
   if (!payload) return null;
   await dbConnect();
   const revoked = await RevokedSession.exists({ _id: tokenHash(token), expiresAt: { $gt: new Date() } });
   if (revoked) return null;
-  const user = await User.findById(payload.id).select('email name username profilePicture authVersion').lean();
+  const fields = 'email name username authVersion' + (includeProfilePicture ? ' profilePicture' : '');
+  const user = await User.findById(payload.id).select(fields).lean();
   if (!user || (user.authVersion || 0) !== (payload.version || 0)) return null;
-  return { id: user._id.toString(), email: user.email, name: user.name, username: user.username, profilePicture: user.profilePicture };
+  const currentUser = { id: user._id.toString(), email: user.email, name: user.name, username: user.username };
+  if (includeProfilePicture) currentUser.profilePicture = user.profilePicture || '';
+  return currentUser;
 }

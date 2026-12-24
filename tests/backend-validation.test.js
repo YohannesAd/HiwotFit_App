@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createLoader, request, userId } from './helpers/security.js';
+import { calculateCalories } from '../src/lib/calories/calculate.js';
 
 const loader = createLoader();
 const validation = await loader.load('src/lib/api/validation.js');
@@ -58,7 +59,7 @@ test('workout validation calculates duration and checks dates, enums and nested 
 
 test('calorie validation preserves legacy fields and validates nested replacement objects', () => {
   const body = resources.calorieInput(calculation);
-  assert.equal(body.results.calorieBurn, 300);
+  assert.deepEqual(body.results, calculateCalories(calculation.personalInfo));
   assert.equal(body.personalInfo.weightUnit, 'kg');
   assert.equal(resources.calorieInput({ ...calculation, personalInfo: { ...calculation.personalInfo, weight: '70.5' } }).personalInfo.weight, 70.5);
   for (const bad of [

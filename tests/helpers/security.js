@@ -132,6 +132,7 @@ function queryResult(value, call = {}) {
 export function memoryRepository(initial = []) {
   const records = structuredClone(initial);
   const calls = [];
+  let nextId = 1;
   return {
     records, calls,
     findOne(query) { calls.push({ method: 'findOne', query }); return queryResult(structuredClone(records.find(doc => matches(doc, query)) || null)); },
@@ -171,7 +172,12 @@ export function memoryRepository(initial = []) {
     },
     async exists(query) { return records.some(doc => matches(doc, query)); },
     async create(data) {
-      const record = { _id: '507f1f77bcf86cd799439012', ...structuredClone(data) };
+      let id;
+      do { id = (nextId++).toString(16).padStart(24, '0'); } while (records.some(item => item._id === id));
+      const record = { _id: id, ...structuredClone(data) };
+      if (records.some(item => String(item._id) === String(record._id))) {
+        throw Object.assign(new Error('Duplicate key'), { code: 11000, keyValue: { _id: record._id } });
+      }
       calls.push({ method: 'create', data });
       records.push(record);
       return structuredClone(record);

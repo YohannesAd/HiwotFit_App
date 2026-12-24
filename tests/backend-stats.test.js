@@ -76,11 +76,12 @@ test('statistics preserve the response contract using four scoped data queries',
   const pipeline = fixture.repositories.WorkoutSession.calls[0].pipeline;
   assert.equal(String(pipeline[0].$match.userId), userId);
   for (const call of fixture.repositories.CalorieCalculation.calls) assert.equal(call.query.userId, userId);
-  const group = pipeline[1].$facet.summary[0].$group;
+  const facet = pipeline.find(stage => stage.$facet).$facet;
+  const group = facet.summary[0].$group;
   assert.equal(group.thisMonth.$sum.$cond[0].$and[0].$gte[1].getMonth(), 3);
   assert.equal(group.thisWeek.$sum.$cond[0].$and[0].$gte[1].getHours(), 0);
-  assert.equal(pipeline[1].$facet.recent[1].$limit, 5);
-  assert.equal(pipeline[1].$facet.days[0].$match.createdAt.$lte, now);
+  assert.equal(facet.recent[1].$limit, 5);
+  assert.equal(facet.days[0].$match.createdAt.$lte, now);
 });
 
 test('empty statistics return zeros, arrays and a null latest calculation', async () => {

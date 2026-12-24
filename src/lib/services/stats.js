@@ -40,6 +40,7 @@ export async function getStatistics(userId, now = new Date()) {
     User.findById(userId).select('favoriteExercises._id').lean(),
     WorkoutSession.aggregate([
       { $match: { userId: owner } },
+      { $project: { createdAt: 1, name: 1, primaryMuscleGroup: 1, duration: 1, caloriesBurned: 1 } },
       { $facet: {
         summary: [{ $group: {
           _id: null, total: { $sum: 1 },

@@ -104,7 +104,10 @@ const WorkoutSessionSchema = new mongoose.Schema({
     type: Number,
     required: true,
     min: [1, 'Duration must be at least 1 minute'],
-    validate: finiteNumber,
+    validate: [finiteNumber, {
+      validator: function(value) { return !this.startTime || !this.endTime || value === Math.round((this.endTime - this.startTime) / 60000); },
+      message: 'Duration must match the session timestamps',
+    }],
   },
 
   // Estimated calories burned

@@ -2,6 +2,7 @@
 import React, { useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/app/context/AuthContext';
+import { calculateCalories } from '@/lib/calories/calculate';
 import Navbar from '@/app/components/Navbar';
 import Footer from '@/app/components/Footer';
 import styles from '@/app/styles/calorie_calculation_result.module.css';
@@ -19,98 +20,19 @@ const CalorieResultContent = () => {
 
   const age = parseInt(params.get('age'));
   const gender = params.get('gender');
-  let weight = parseFloat(params.get('weight'));
   const weightUnit = params.get('weightUnit');
-  let height = parseFloat(params.get('height'));
   const heightUnit = params.get('heightUnit');
   const activity = params.get('activity');
   const goal = params.get('goal');
-
-  // Convert weight from pounds to kilograms if needed
-  if (weightUnit === 'lb') weight = weight * 0.453592;
-
-  // Convert height to centimeters if needed
-  if (heightUnit === 'inch' || heightUnit === 'ft/in') height = height * 2.54;
-
-  // Calculate BMR using Mifflin-St Jeor equation
-  let bmr = gender === 'male'
-    ? 10 * weight + 6.25 * height - 5 * age + 5
-    : 10 * weight + 6.25 * height - 5 * age - 161;
-
-  // Activity multipliers (Harris-Benedict)
-  let multiplier = 1.2; // Default (sedentary)
-  if (activity === 'light') multiplier = 1.375;
-  else if (activity === 'moderate') multiplier = 1.55;
-  else if (activity === 'very_active') multiplier = 1.725;
-  else if (activity === 'extremely_active') multiplier = 1.9;
-
-  // Calculate TDEE (Total Daily Energy Expenditure)
-  let tdee = bmr * multiplier;
-
-  // Improved goal-based calorie adjustments
-  let calorieAdjustment = 0;
-  let deficitInfo = '';
-
-  if (goal === 'cut') {
-    // Moderate deficit for sustainable weight loss (1 lb/week)
-    calorieAdjustment = -500;
-    deficitInfo = 'moderate deficit (1 lb/week)';
-    // Ensure minimum calories for safety
-    const minCalories = gender === 'male' ? 1500 : 1200;
-    if (tdee + calorieAdjustment < minCalories) {
-      calorieAdjustment = minCalories - tdee;
-      deficitInfo = 'conservative deficit (adjusted for safety)';
-    }
-  } else if (goal === 'bulk') {
-    // Conservative surplus for lean gains
-    calorieAdjustment = 300;
-    deficitInfo = 'lean bulk surplus';
-  } else {
-    deficitInfo = 'maintenance calories';
+  let computed;
+  try {
+    computed = calculateCalories({ age, gender, weight: Number(params.get('weight')), weightUnit,
+      height: Number(params.get('height')), heightUnit, activity, goal });
+  } catch {
+    // Reuse the existing calculation-error view without changing the design.
+    computed = { calorieNeed: NaN };
   }
-
-  const calorieNeed = Math.round(tdee + calorieAdjustment);
-  const maintenanceCalories = Math.round(tdee);
-
-  // Calculate activity calories (calories from exercise/activity above BMR)
-  const activityCalories = Math.round((tdee - bmr));
-
-  // Improved macro calculations based on scientific recommendations
-  let protein, fat, carbs;
-
-  if (goal === 'cut') {
-    // Higher protein during cutting to preserve muscle mass
-    protein = Math.round(weight * 1.6); // 1.6g per kg
-    fat = Math.round(weight * 1.0); // 1.0g per kg
-  } else if (goal === 'bulk') {
-    // Moderate protein for muscle building
-    protein = Math.round(weight * 1.4); // 1.4g per kg
-    fat = Math.round(weight * 1.2); // 1.2g per kg
-  } else { // maintain
-    // Standard healthy intake
-    protein = Math.round(weight * 1.2); // 1.2g per kg
-    fat = Math.round(weight * 1.0); // 1.0g per kg
-  }
-
-  // Ensure fat is at least 20% of total calories for hormonal health
-  const minFatCals = calorieNeed * 0.20;
-  const minFatGrams = Math.ceil(minFatCals / 9);
-  if (fat * 9 < minFatCals) {
-    fat = minFatGrams;
-  }
-
-  // Calculate remaining calories for carbs
-  const proteinCals = protein * 4;
-  const fatCals = fat * 9;
-  const remainingCals = calorieNeed - (proteinCals + fatCals);
-  carbs = Math.max(0, Math.round(remainingCals / 4));
-
-  // Validation: ensure macros don't exceed total calories
-  const totalMacroCals = proteinCals + fatCals + (carbs * 4);
-  if (totalMacroCals > calorieNeed) {
-    // Adjust carbs if total exceeds calorie target
-    carbs = Math.max(0, Math.round((calorieNeed - proteinCals - fatCals) / 4));
-  }
+  const { calorieNeed, maintenanceCalories, activityCalories, bmr, tdee, protein, carbs, fat, deficitInfo } = computed;
 
   // Ensure all values are valid numbers
   if (isNaN(calorieNeed) || isNaN(maintenanceCalories) || isNaN(activityCalories) ||

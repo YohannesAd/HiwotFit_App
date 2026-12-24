@@ -28,7 +28,7 @@ export async function POST(request) {
     const data = workoutInput(await readJson(request));
     await dbConnect();
     const workout = await WorkoutSession.create({ ...data, userId: user.id });
-    await recordActivity(user.id, {
+    if (data.completed) await recordActivity(user.id, {
       activityType: 'workout_completed', title: 'Completed ' + data.name,
       description: 'Finished a ' + data.duration + '-minute ' + data.primaryMuscleGroup + ' workout',
       relatedId: workout._id, relatedType: 'WorkoutSession',

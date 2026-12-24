@@ -21,6 +21,7 @@ test('create, reopen, edit and reopen a note containing text and multiple pictur
       const doc = records.get(query._id);
       const result = Promise.resolve(doc?.userId.toString() === query.userId ? doc : null);
       result.lean = () => result;
+      result.select = () => result;
       return result;
     },
     async findOneAndUpdate(query, data, options) {
@@ -38,7 +39,7 @@ test('create, reopen, edit and reopen a note containing text and multiple pictur
   });
   const collection = await loader.load('src/app/api/notes/route.js');
   const individual = await loader.load('src/app/api/notes/[id]/route.js');
-  const first = { type: 'image', id: 'image_1', fileName: 'workout.png', dataUrl: 'data:image/png;base64,' + 'A'.repeat(80000) };
+  const first = { type: 'image', id: 'image_1', fileName: 'workout.png', dataUrl: 'data:image/png;base64,' + Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), Buffer.alloc(60000)]).toString('base64') };
   const second = { ...first, id: 'image_2' };
   const content = contentUtils.serializeNoteContent([{ type: 'text', text: 'Workout notes' }, first, second]);
   const request = body => ({ json: async () => body });

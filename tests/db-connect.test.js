@@ -97,3 +97,13 @@ test('module reloads reuse the same global warm connection', async () => {
   assert.equal(await reloaded.default(), connection);
   assert.equal(connect.mock.callCount(), 1);
 });
+
+
+test('connection establishment never automatically provisions collections or indexes', async () => {
+  const connect = mock.method(mongoose, 'connect', async () => ({}));
+  await dbConnect();
+  const options = connect.mock.calls[0].arguments[1];
+  assert.equal(options.autoIndex, false);
+  assert.equal(options.autoCreate, false);
+  assert.equal(options.serverSelectionTimeoutMS, 10000);
+});

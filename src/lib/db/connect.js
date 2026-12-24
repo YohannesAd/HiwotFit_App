@@ -16,7 +16,7 @@ export default async function dbConnect() {
   // readyState=0 alone must not create a second pool during a transient outage.
   if (cached.conn) return cached.conn;
   if (!cached.promise) {
-    cached.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 }).then(connection => {
+    cached.promise = mongoose.connect(uri, { serverSelectionTimeoutMS: 10000, autoIndex: false, autoCreate: false }).then(connection => {
       cached.conn = connection;
       return connection;
     }).catch(error => {

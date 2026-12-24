@@ -18,13 +18,13 @@ export async function GET(request) {
     }
     await dbConnect();
     const [activities, total] = await Promise.all([
-      UserActivity.find(query).sort({ createdAt: -1, _id: -1 }).limit(page.limit).skip(page.skip),
+      UserActivity.find(query).select('activityType title description createdAt metadata relatedId relatedType').lean().sort({ createdAt: -1, _id: -1 }).limit(page.limit).skip(page.skip),
       UserActivity.countDocuments(query),
     ]);
     return apiJson({ activities: activities.map(activity => ({
       id: activity._id, type: activity.activityType, title: activity.title,
       description: activity.description, date: activity.createdAt, metadata: activity.metadata,
-      relatedId: activity.relatedId, relatedType: activity.relatedType,
+      relatedId: activity.relatedId ?? null, relatedType: activity.relatedType ?? null,
     })), pagination: paginationInfo(page, total, activities.length) });
   } catch (error) { return apiError(error, 'Error fetching user activities'); }
 }

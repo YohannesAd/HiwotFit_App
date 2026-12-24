@@ -2,6 +2,7 @@ import { ApiError } from '../api/http.js';
 import { object, text, number, choice, array, date } from '../api/validation.js';
 import { CALORIE_CHOICES, MUSCLE_GROUPS } from '../domain/constants.js';
 import { getNoteContentError } from '../../utils/noteContent.js';
+import { calculateCalories } from '../calories/calculate.js';
 
 export function noteInput(data) {
   object(data);
@@ -72,7 +73,7 @@ export function calorieInput(data, partial = false) {
     for (const [field, values] of Object.entries(CALORIE_CHOICES)) personalInfo[field] = choice(source[field], values, field);
     result.personalInfo = personalInfo;
   }
-  if (!partial || data.results !== undefined) {
+  if (data.results !== undefined) {
     const source = object(data.results, 'results');
     const results = {};
     for (const field of ['calorieNeed', 'protein', 'carbs', 'fat']) results[field] = number(source[field], field);
@@ -81,6 +82,10 @@ export function calorieInput(data, partial = false) {
     }
     if (source.deficitInfo !== undefined) results.deficitInfo = text(source.deficitInfo, 'deficitInfo', { trim: false });
     result.results = results;
+  }
+  if (result.personalInfo) {
+    try { result.results = calculateCalories(result.personalInfo); }
+    catch { throw new ApiError(400, 'Invalid calculation measurements'); }
   }
   if (!partial || data.notes !== undefined) result.notes = text(data.notes ?? '', 'notes', { trim: false });
   if (partial && data.date !== undefined) result.date = date(data.date, 'date');
