@@ -1,84 +1,76 @@
-/**
- * JWT Authentication Utilities
- *
- * This file provides functions for JWT token generation and verification.
- */
-
 import jwt from 'jsonwebtoken';
+import { createHash, randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
+import dbConnect from '../db/connect.js';
+import User from '../db/models/User.js';
+import RevokedSession from '../db/models/RevokedSession.js';
+import { getJwtSecret } from './config.js';
 
-// JWT secret key - should be in environment variables in production
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
-/**
- * Generate a JWT token for a user
- * @param {Object} user - User object to encode in the token
- * @returns {String} JWT token
- */
 export function generateToken(user) {
-  // Create a user object without sensitive information
-  const tokenUser = {
-    id: user._id || user.id,
-    email: user.email,
-    name: user.name,
-    username: user.username,
-  };
-
-  // Generate token that expires in 30 days
-  return jwt.sign(tokenUser, JWT_SECRET, { expiresIn: '30d' });
+  return jwt.sign({
+    id: (user._id || user.id).toString(),
+    purpose: 'session', version: user.authVersion || 0,
+  }, getJwtSecret(), { algorithm: 'HS256', expiresIn: SESSION_SECONDS, jwtid: randomUUID() });
 }
 
-/**
- * Verify a JWT token
- * @param {String} token - JWT token to verify
- * @returns {Object|null} Decoded token payload or null if invalid
- */
 export function verifyToken(token) {
+  const secret = getJwtSecret();
+  if (typeof token !== 'string' || token.length > 4096) return null;
   try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch (error) {
-    console.error('Token verification error:', error);
+    const payload = jwt.verify(token, secret, { algorithms: ['HS256'], maxAge: SESSION_SECONDS });
+    if (typeof payload.id !== 'string' || !/^[a-f\d]{24}$/i.test(payload.id) || !Number.isInteger(payload.exp) ||
+        !Number.isInteger(payload.iat) || payload.iat > Math.floor(Date.now() / 1000) + 30 ||
+        (payload.purpose !== undefined && payload.purpose !== 'session') ||
+        (payload.version !== undefined && (!Number.isInteger(payload.version) || payload.version < 0))) return null;
+    // Existing custom JWT sessions have no purpose/version and remain valid as version 0.
+    return payload;
+  } catch {
     return null;
   }
 }
 
-/**
- * Set authentication token in cookies
- * @param {String} token - JWT token to set
- */
-export async function setAuthCookie(token) {
-  (await cookies()).set({
-    name: 'auth_token',
-    value: token,
-    httpOnly: true,
-    path: '/',
-    secure: process.env.NODE_ENV === 'production',
-    maxAge: 30 * 24 * 60 * 60, // 30 days
-  });
+function cookieOptions() {
+  return {
+    name: 'auth_token', httpOnly: true, path: '/', sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production', maxAge: SESSION_SECONDS,
+  };
 }
 
-/**
- * Get authentication token from cookies
- * @returns {Promise<String|null>} JWT token or null if not found
- */
+export function setAuthCookie(response, token) {
+  response.cookies.set({ ...cookieOptions(), value: token });
+}
+
+export function removeAuthCookie(response) {
+  response.cookies.set({ ...cookieOptions(), value: '', maxAge: 0, expires: new Date(0) });
+}
+
 export async function getAuthCookie() {
   return (await cookies()).get('auth_token')?.value || null;
 }
 
-/**
- * Remove authentication token from cookies
- */
-export async function removeAuthCookie() {
-  (await cookies()).delete('auth_token');
+function tokenHash(token) {
+  return createHash('sha256').update(token).digest('hex');
 }
 
-/**
- * Get current user from token in cookies
- * @returns {Promise<Object|null>} User object or null if not authenticated
- */
+export async function revokeSession(token) {
+  const payload = token ? verifyToken(token) : null;
+  if (!payload) return;
+  await dbConnect();
+  await RevokedSession.updateOne({ _id: tokenHash(token) }, {
+    $set: { expiresAt: new Date(payload.exp * 1000) },
+  }, { upsert: true });
+}
+
 export async function getCurrentUser() {
   const token = await getAuthCookie();
-  if (!token) return null;
-
-  return verifyToken(token);
+  const payload = token ? verifyToken(token) : null;
+  if (!payload) return null;
+  await dbConnect();
+  const revoked = await RevokedSession.exists({ _id: tokenHash(token), expiresAt: { $gt: new Date() } });
+  if (revoked) return null;
+  const user = await User.findById(payload.id).select('email name username profilePicture authVersion').lean();
+  if (!user || (user.authVersion || 0) !== (payload.version || 0)) return null;
+  return { id: user._id.toString(), email: user.email, name: user.name, username: user.username, profilePicture: user.profilePicture };
 }

@@ -34,6 +34,7 @@ const UserSchema = new mongoose.Schema({
   // Password will be hashed before saving
   password: {
     type: String,
+    select: false,
     required: [true, 'Please provide a password'],
     minlength: [6, 'Password must be at least 6 characters long'],
   },
@@ -65,11 +66,20 @@ const UserSchema = new mongoose.Schema({
   // Password reset fields
   resetPasswordCode: {
     type: String,
+    select: false, // Legacy plaintext codes are never accepted by the reset flow.
   },
 
   resetPasswordExpires: {
     type: Date,
+    select: false,
   },
+
+  resetPasswordCodeHash: { type: String, select: false },
+  resetPasswordAttempts: { type: Number, select: false },
+  resetPasswordTokenHash: { type: String, select: false },
+  resetPasswordTokenExpires: { type: Date, select: false },
+  // Missing on existing accounts means version 0; no data migration is needed.
+  authVersion: { type: Number },
 
   // Favorite exercises
   favoriteExercises: [{

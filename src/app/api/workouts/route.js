@@ -7,6 +7,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db/connect';
 import WorkoutSession from '@/lib/db/models/WorkoutSession';
 import UserActivity from '@/lib/db/models/UserActivity';
@@ -34,13 +35,12 @@ export async function GET(request) {
     await dbConnect();
 
     // Convert user.id to ObjectId for proper matching
-    const mongoose = require('mongoose');
     const userObjectId = new mongoose.Types.ObjectId(user.id);
 
     // Get query parameters
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit')) || 10;
-    const page = parseInt(searchParams.get('page')) || 1;
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit')) || 10));
+    const page = Math.min(100000, Math.max(1, parseInt(searchParams.get('page')) || 1));
     const skip = (page - 1) * limit;
 
     // Find all workout sessions for the user, sorted by date (newest first)
@@ -68,7 +68,7 @@ export async function GET(request) {
     });
 
   } catch (error) {
-    console.error('Error fetching workout sessions:', error);
+    console.error('Error fetching workout sessions');
 
     // Return error response
     return NextResponse.json(
@@ -123,10 +123,7 @@ export async function POST(request) {
     await dbConnect();
 
     // Convert user.id to ObjectId for proper storage
-    const mongoose = require('mongoose');
     const userObjectId = new mongoose.Types.ObjectId(user.id);
-
-    console.log('Creating workout for user:', user.id, 'as ObjectId:', userObjectId);
 
     // Create new workout session
     const workoutSession = await WorkoutSession.create({
@@ -141,8 +138,6 @@ export async function POST(request) {
       notes: data.notes || '',
       completed: data.completed !== undefined ? data.completed : true,
     });
-
-    console.log('Created workout session:', workoutSession._id, 'duration:', duration);
 
     // Create activity record
     await UserActivity.create({
@@ -172,7 +167,7 @@ export async function POST(request) {
     );
 
   } catch (error) {
-    console.error('Error saving workout session:', error);
+    console.error('Error saving workout session');
 
     // Return error response
     return NextResponse.json(

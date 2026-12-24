@@ -18,6 +18,11 @@ import { verifyAuth } from '@/lib/auth/auth';
  */
 export async function DELETE(request, { params }) {
   try {
+    const authResult = await verifyAuth();
+    if (!authResult.isAuthenticated) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    }
+
     // Get exercise ID from route parameters
     const { id } = await params;
 
@@ -25,15 +30,6 @@ export async function DELETE(request, { params }) {
       return NextResponse.json(
         { error: 'Exercise ID is required' },
         { status: 400 }
-      );
-    }
-
-    // Verify authentication
-    const authResult = await verifyAuth();
-    if (!authResult.isAuthenticated) {
-      return NextResponse.json(
-        { error: 'Authentication required' },
-        { status: 401 }
       );
     }
 
@@ -87,7 +83,7 @@ export async function DELETE(request, { params }) {
       message: 'Exercise removed from favorites'
     });
   } catch (error) {
-    console.error('Error removing from favorites:', error);
+    console.error('Error removing from favorites');
     return NextResponse.json(
       { error: 'Failed to remove exercise from favorites' },
       { status: 500 }

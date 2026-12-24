@@ -59,7 +59,7 @@ export async function GET(request, { params }) {
 
     return NextResponse.json(note);
   } catch (error) {
-    console.error('Error fetching note:', error);
+    console.error('Error fetching note');
     return NextResponse.json(
       { error: 'Failed to fetch note' },
       { status: 500 }
@@ -133,7 +133,7 @@ export async function PUT(request, { params }) {
 
     return NextResponse.json(note);
   } catch (error) {
-    console.error('Error updating note:', error);
+    console.error('Error updating note');
     return NextResponse.json(
       { error: 'Failed to update note' },
       { status: 500 }
@@ -185,7 +185,7 @@ export async function DELETE(request, { params }) {
 
     return NextResponse.json({ message: 'Note deleted successfully' });
   } catch (error) {
-    console.error('Error deleting note:', error);
+    console.error('Error deleting note');
     return NextResponse.json(
       { error: 'Failed to delete note' },
       { status: 500 }

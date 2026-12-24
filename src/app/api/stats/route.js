@@ -6,6 +6,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import mongoose from 'mongoose';
 import dbConnect from '@/lib/db/connect';
 import WorkoutSession from '@/lib/db/models/WorkoutSession';
 import CalorieCalculation from '@/lib/db/models/CalorieCalculation';
@@ -49,11 +50,7 @@ export async function GET(request) {
     const startOfYear = new Date(now.getFullYear(), 0, 1);
 
     // Convert user.id to ObjectId for proper matching
-    const mongoose = require('mongoose');
     const userObjectId = new mongoose.Types.ObjectId(user.id);
-
-    console.log('Stats API - User ID:', user.id);
-    console.log('Stats API - User ObjectId:', userObjectId);
 
     // Get workout statistics
     const [
@@ -98,9 +95,6 @@ export async function GET(request) {
         { $sort: { count: -1 } }
       ])
     ]);
-
-    console.log('Stats API - Total workouts found:', totalWorkouts);
-    console.log('Stats API - Total workout time result:', totalWorkoutTime);
 
     // Get calorie calculation statistics
     const [calorieCalculations, latestCalorieCalculation] = await Promise.all([
@@ -151,7 +145,7 @@ export async function GET(request) {
     return NextResponse.json({ stats });
 
   } catch (error) {
-    console.error('Error fetching user statistics:', error);
+    console.error('Error fetching user statistics');
 
     // Return error response
     return NextResponse.json(
@@ -172,8 +166,6 @@ async function calculateWorkoutStreak(userId) {
     const workouts = await WorkoutSession.find({ userId })
       .sort({ createdAt: -1 })
       .select('createdAt');
-
-    console.log('Streak calculation - Found workouts:', workouts.length);
 
     if (workouts.length === 0) return 0;
 
@@ -212,7 +204,7 @@ async function calculateWorkoutStreak(userId) {
 
     return streak;
   } catch (error) {
-    console.error('Error calculating workout streak:', error);
+    console.error('Error calculating workout streak');
     return 0;
   }
 }

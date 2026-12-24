@@ -24,7 +24,7 @@ A modern fitness web application for tracking workouts, nutrition, and fitness n
 - **Frontend**: Next.js 15, React 19
 - **Backend**: Next.js API Routes
 - **Database**: MongoDB with Mongoose
-- **Authentication**: JWT & NextAuth.js
+- **Authentication**: Custom JWT authentication
 - **Styling**: CSS Modules
 - **Deployment**: Vercel
 
@@ -46,13 +46,11 @@ npm install
 ```
 
 3. **Set up environment variables**
-   Create `.env.local`:
+   Copy `.env.example` to `.env.local` and replace its placeholders:
 
 ```env
 MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=your_jwt_secret_key
-NEXTAUTH_SECRET=your_nextauth_secret
-NEXTAUTH_URL=http://localhost:3000
+JWT_SECRET=<at-least-32-random-bytes>
 ```
 
 4. **Run the development server**

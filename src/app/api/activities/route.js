@@ -33,8 +33,8 @@ export async function GET(request) {
 
     // Get query parameters
     const { searchParams } = new URL(request.url);
-    const limit = parseInt(searchParams.get('limit')) || 20;
-    const page = parseInt(searchParams.get('page')) || 1;
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit')) || 20));
+    const page = Math.min(100000, Math.max(1, parseInt(searchParams.get('page')) || 1));
     const activityType = searchParams.get('type'); // Optional filter by activity type
     const skip = (page - 1) * limit;
 
@@ -77,7 +77,7 @@ export async function GET(request) {
     });
 
   } catch (error) {
-    console.error('Error fetching user activities:', error);
+    console.error('Error fetching user activities');
 
     // Return error response
     return NextResponse.json(
@@ -102,7 +102,7 @@ export async function createActivity(userId, activityData) {
     
     return activity;
   } catch (error) {
-    console.error('Error creating activity:', error);
+    console.error('Error creating activity');
     throw error;
   }
 }

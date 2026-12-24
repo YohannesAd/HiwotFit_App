@@ -41,7 +41,7 @@ export async function GET(request) {
     // Return calculations
     return NextResponse.json(calculations);
   } catch (error) {
-    console.error('Error fetching calculations:', error);
+    console.error('Error fetching calculations');
 
     // Return error response
     return NextResponse.json(
@@ -71,9 +71,6 @@ export async function POST(request) {
 
     // Parse request body
     const data = await request.json();
-
-    // Log the incoming data for debugging
-    console.log('Incoming calculation data:', JSON.stringify(data, null, 2));
 
     // Validate required data
     if (!data.personalInfo || !data.results) {
@@ -114,17 +111,11 @@ export async function POST(request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error('Error saving calculation:', error);
-    console.error('Error details:', error.message);
-    console.error('Validation errors:', error.errors);
+    console.error('Error saving calculation');
 
-    // Return detailed error response for debugging
+    // Return a generic error without database details
     return NextResponse.json(
-      {
-        error: 'Error saving calculation',
-        details: error.message,
-        validationErrors: error.errors
-      },
+      { error: 'Error saving calculation' },
       { status: 500 }
     );
   }

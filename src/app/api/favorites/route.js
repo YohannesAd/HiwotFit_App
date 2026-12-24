@@ -43,7 +43,7 @@ export async function GET(request) {
       favorites: user.favoriteExercises || []
     });
   } catch (error) {
-    console.error('Error retrieving favorites:', error);
+    console.error('Error retrieving favorites');
     return NextResponse.json(
       { error: 'Failed to retrieve favorites' },
       { status: 500 }
@@ -133,7 +133,7 @@ export async function POST(request) {
       favorite: user.favoriteExercises[user.favoriteExercises.length - 1]
     });
   } catch (error) {
-    console.error('Error adding to favorites:', error);
+    console.error('Error adding to favorites');
     return NextResponse.json(
       { error: 'Failed to add exercise to favorites' },
       { status: 500 }

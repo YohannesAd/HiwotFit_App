@@ -34,6 +34,10 @@ export async function GET(request, { params }) {
     // Get calculation ID from route parameters
     const { id } = await params;
 
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return NextResponse.json({ error: 'Invalid calculation ID' }, { status: 400 });
+    }
+
     // Connect to the database
     await dbConnect();
 
@@ -54,7 +58,7 @@ export async function GET(request, { params }) {
     // Return the calculation
     return NextResponse.json(calculation);
   } catch (error) {
-    console.error('Error fetching calculation:', error);
+    console.error('Error fetching calculation');
 
     // Return error response
     return NextResponse.json(
@@ -86,8 +90,20 @@ export async function PUT(request, { params }) {
     // Get calculation ID from route parameters
     const { id } = await params;
 
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return NextResponse.json({ error: 'Invalid calculation ID' }, { status: 400 });
+    }
+
     // Parse request body
     const data = await request.json();
+    // Never accept userId, _id, dotted paths, or MongoDB update operators.
+    const updates = {};
+    for (const field of ['personalInfo', 'results', 'notes', 'date']) {
+      if (data?.[field] !== undefined) updates[field] = data[field];
+    }
+    if (!Object.keys(updates).length) {
+      return NextResponse.json({ error: 'No calculation fields supplied' }, { status: 400 });
+    }
 
     // Connect to the database
     await dbConnect();
@@ -95,8 +111,8 @@ export async function PUT(request, { params }) {
     // Find and update the calculation that belongs to the user
     const calculation = await CalorieCalculation.findOneAndUpdate(
       { _id: id, userId: user.id },
-      { $set: data },
-      { new: true } // Return the updated document
+      { $set: updates },
+      { new: true, runValidators: true }
     );
 
     // If calculation not found, return 404
@@ -112,7 +128,7 @@ export async function PUT(request, { params }) {
       { message: 'Calculation updated successfully', calculation }
     );
   } catch (error) {
-    console.error('Error updating calculation:', error);
+    console.error('Error updating calculation');
 
     // Return error response
     return NextResponse.json(
@@ -144,6 +160,10 @@ export async function DELETE(request, { params }) {
     // Get calculation ID from route parameters
     const { id } = await params;
 
+    if (!/^[a-f\d]{24}$/i.test(id)) {
+      return NextResponse.json({ error: 'Invalid calculation ID' }, { status: 400 });
+    }
+
     // Connect to the database
     await dbConnect();
 
@@ -166,7 +186,7 @@ export async function DELETE(request, { params }) {
       { message: 'Calculation deleted successfully' }
     );
   } catch (error) {
-    console.error('Error deleting calculation:', error);
+    console.error('Error deleting calculation');
 
     // Return error response
     return NextResponse.json(

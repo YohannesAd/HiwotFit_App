@@ -26,7 +26,6 @@ export function AuthProvider({ children }) {
   // Function to fetch current user
   const fetchUser = async () => {
     try {
-      console.log('AuthContext - Fetching user...');
       const response = await fetch('/api/auth/user', {
         cache: 'no-store',
         headers: {
@@ -52,19 +51,11 @@ export function AuthProvider({ children }) {
 
       const data = await response.json();
 
-      console.log('AuthContext - User data response:', {
-        status: response.status,
-        hasUser: data.user ? 'yes' : 'no',
-        hasPicture: data.user?.profilePicture ? `length: ${data.user.profilePicture.length}` : 'none'
-      });
 
       if (data.user) {
-        console.log('AuthContext - Setting user with profile picture:',
-          data.user.profilePicture ? `length: ${data.user.profilePicture.length}` : 'none');
         setUser(data.user);
       } else {
         setUser(null);
-        console.log('AuthContext - No user found');
       }
     } catch (error) {
       console.error('Error fetching user:', error);
@@ -90,7 +81,6 @@ export function AuthProvider({ children }) {
    */
   const login = async (email, password) => {
     try {
-      console.log('AuthContext - Login attempt:', { email });
 
       // First, ensure we're logged out
       try {
@@ -129,7 +119,6 @@ export function AuthProvider({ children }) {
       }
 
       const data = await response.json();
-      console.log('AuthContext - Login response:', { status: response.status, data });
 
       if (response.status === 401) {
         return { success: false, error: data.error || 'Invalid email or password' };
@@ -139,7 +128,6 @@ export function AuthProvider({ children }) {
         throw new Error(data.error || 'Login failed');
       }
 
-      console.log('AuthContext - Setting user after login:', data.user);
       setUser(data.user);
 
       // Fetch user data again to ensure we have the latest
@@ -158,14 +146,13 @@ export function AuthProvider({ children }) {
    */
   const logout = async () => {
     try {
-      console.log('AuthContext - Logging out user:', user);
 
       // Immediately clear user state to prevent any race conditions
       setUser(null);
       setLoading(false);
 
       // Call logout API
-      const response = await fetch('/api/auth/logout', {
+      await fetch('/api/auth/logout', {
         method: 'POST',
         cache: 'no-store',
         headers: {
@@ -174,7 +161,6 @@ export function AuthProvider({ children }) {
         }
       });
 
-      console.log('AuthContext - Logout response:', response.status);
 
       // Ensure we're on the client side and redirect to landing page
       if (typeof window !== 'undefined') {
@@ -183,7 +169,6 @@ export function AuthProvider({ children }) {
         window.sessionStorage.clear();
 
         // Force redirect to landing page and clear history
-        console.log('AuthContext - Redirecting to landing page after logout');
 
         // Use window.location.href for a hard redirect to ensure clean state
         window.location.href = '/';
@@ -214,8 +199,6 @@ export function AuthProvider({ children }) {
    */
   const updateProfile = async (profileData) => {
     try {
-      console.log('AuthContext - Updating profile with picture:',
-        profileData.profilePicture ? `length: ${profileData.profilePicture.length}` : 'none');
 
       const response = await fetch('/api/auth/profile', {
         method: 'PUT',
@@ -236,28 +219,16 @@ export function AuthProvider({ children }) {
       }
 
       const data = await response.json();
-      console.log('AuthContext - Profile update response:', {
-        status: response.status,
-        success: data.message ? true : false,
-        hasPicture: data.user?.profilePicture ? `length: ${data.user.profilePicture.length}` : 'none'
-      });
 
       if (!response.ok) {
         throw new Error(data.error || 'Profile update failed');
       }
 
-      console.log('AuthContext - Setting user after profile update:', {
-        id: data.user.id,
-        name: data.user.name,
-        hasPicture: data.user.profilePicture ? `length: ${data.user.profilePicture.length}` : 'none'
-      });
 
       setUser(data.user);
 
       // Fetch user data again to ensure we have the latest
-      console.log('AuthContext - Fetching user data after profile update');
       await fetchUser();
-      console.log('AuthContext - User data fetched after profile update');
 
       return { success: true, user: data.user };
     } catch (error) {
